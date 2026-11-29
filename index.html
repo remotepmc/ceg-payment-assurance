@@ -965,7 +965,7 @@ function render(){
  $("adminClientListSection").classList.toggle("hidden",!admin);
  $("projectClientAdminOnly").classList.toggle("hidden",!admin);
  $("addProjectBtn").disabled=true;
- $("addProjectBtn").classList.toggle("hidden",!isAdmin());
+ $("addProjectBtn").classList.add("hidden");
  $("addProjectBtn").textContent="+ Add Project";
  $("projectLockNote").classList.toggle("hidden",isAdmin()||clients.length>0);
  $("saveProject").textContent="Save Project";
