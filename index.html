@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CEG Payment Assurance</title>
+<title>CEG TOOL ERP SYSTEM</title>
 <meta name="theme-color" content="#123d75">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -103,16 +103,54 @@ footer{text-align:center;padding:25px;color:#8190a3;font-size:22px}
 .form-section label{margin-top:11px}
 .form-section input,.form-section select,.form-section textarea{margin-bottom:5px}.form-section textarea{width:100%;min-height:100px;padding:13px;border:1px solid #d5dfeb;border-radius:8px;font-size:26px;font-family:Arial,sans-serif;resize:vertical}.client-project-tabs{margin:14px 0}.client-tabbar{display:flex;gap:8px;flex-wrap:wrap;background:#fff;padding:10px;border-radius:12px}.client-tab{background:#e6effb;color:#174c88}.client-tab.active{background:#1765bd;color:#fff}.client-project-tab{margin-top:12px}
 body.admin-view #app > :not(.row):not(#adminClientWorkspace){display:none!important} .client-view .admin-only-field{display:none!important}.client-view #projectPaymentSection{display:block!important;visibility:visible!important;opacity:1!important}.client-view #projectPaymentSection label,.client-view #projectPaymentSection input,.client-view #projectPaymentSection select{display:block!important;visibility:visible!important}
+
+/* CEG TOOL ERP SYSTEM — unified premium interface */
+:root{--ceg-navy:#0b1f3a;--ceg-blue:#153b66;--ceg-gold:#d7ad52;--ceg-ink:#17263b;--ceg-muted:#66758a;--ceg-line:#e2e8f0;--ceg-bg:#f4f6fa}
+body{background:var(--ceg-bg)!important;color:var(--ceg-ink)!important;font-size:16px!important;line-height:1.5}
+.cc-header{background:linear-gradient(120deg,#081a31 0%,#12365f 68%,#1a4773 100%)!important;color:#fff!important;padding:26px 18px!important;text-align:center;border-bottom:4px solid var(--ceg-gold);box-shadow:0 5px 18px #07172b24}
+.cc-header h2{font-size:clamp(24px,4vw,34px)!important;line-height:1.2;letter-spacing:.3px;color:#fff;margin:8px 0!important}
+.cc-header #headerSubtitle{font-size:15px!important;color:#e6edf6!important;margin:8px 0!important}
+.cc-header .cc-brand{display:none!important}
+.cc-header .cc-top-cta{display:none!important}
+.cc-header>p:last-child{font-size:13px!important;color:#e6edf6!important;margin:9px 0 0!important}
+.cc-header .cc-whatsapp{display:inline-block;background:var(--ceg-gold)!important;color:#10243d!important;padding:9px 15px!important;border-radius:24px;font-size:14px!important;font-weight:800;text-decoration:none;box-shadow:0 3px 9px #0002}
+main{max-width:1120px!important;padding:20px!important}
+h3{font-size:22px!important;color:#17385e}
+.panel,.card,.project{border:1px solid var(--ceg-line);border-radius:15px!important;box-shadow:0 5px 18px #10243d0b!important;padding:18px!important}
+.grid{gap:14px!important}
+label{font-size:15px!important;color:#263b56}
+input,select,textarea{font-size:16px!important;padding:12px!important;border:1px solid #cbd5e1!important;border-radius:9px!important;background:#fff}
+button{font-size:15px!important;padding:11px 17px!important;border-radius:9px!important;background:var(--ceg-blue)!important;color:#fff!important;transition:transform .15s ease,box-shadow .15s ease}
+button:hover{transform:translateY(-1px);box-shadow:0 4px 10px #0b1f3a22}
+button.secondary{background:#e9eef5!important;color:#17385e!important}
+button.danger{background:#fff0ef!important;color:#a83232!important}
+.amount{font-size:30px!important;color:#17385e}
+.muted,.project p,.notice{font-size:14px!important}
+.form-section{background:#fbfcfe;border-color:#dce4ee;border-radius:13px}
+.form-section h4{font-size:16px!important;color:#17385e}
+.badge{font-size:12px!important}
+.cc-footer{background:#0b1f3a!important;border-top:3px solid var(--ceg-gold);font-size:14px!important}
+.cc-footer strong{font-size:18px;color:#fff}
+.cc-footer p{font-size:13px!important}
+.cc-footer nav{gap:10px 18px}
+.cc-footer a{font-size:13px}
+@media(max-width:640px){
+ main{padding:12px!important}
+ .grid{grid-template-columns:1fr!important}
+ .panel,.card,.project{padding:14px!important}
+ .cc-header{padding:20px 12px!important}
+ .cc-header h2{font-size:24px!important}
+ .cc-header .cc-whatsapp{font-size:13px!important}
+ button{max-width:100%}
+}
+
 </style>
 </head>
 <body>
 <header class="cc-header">
 <a class="cc-whatsapp" href="https://wa.me/917894531187" target="_blank" rel="noopener">WhatsApp: +91 78945 31187</a>
-<h2>CEG Payment Assurance</h2>
-<p id="headerSubtitle">Business Payment Collection Management</p>
-<p class="cc-brand">Confident Closer</p>
-<a class="cc-top-cta" href="https://remotepmc.github.io/confident-closer-pwa/index.html?refresh=15" target="_blank" rel="noopener">Tap here 👉</a>
-<p>25 Years of Experience | ERP-Based Construction Management</p>
+<h2>CEG TOOL ERP SYSTEM</h2>
+<p id="headerSubtitle">Automation of Business Execution, Quality & Payment</p>
 </header>
 <main>
 <section id="auth" class="panel">
@@ -334,7 +372,7 @@ body.admin-view #app > :not(.row):not(#adminClientWorkspace){display:none!import
 </section>
 </main>
 <footer class="cc-footer">
-<strong>Confident Closer</strong>
+<strong>CEG TOOL ERP SYSTEM</strong>
 <p>25 Years of Experience | ERP-Based Construction Management</p>
 <nav aria-label="Confident Closer contact links">
 <a href="https://wa.me/917894531187" target="_blank" rel="noopener">WhatsApp</a>
@@ -344,9 +382,9 @@ body.admin-view #app > :not(.row):not(#adminClientWorkspace){display:none!import
 <a href="https://www.instagram.com/info.remotepmc?jplx=MWN0bHpwa251cnBsZw==" target="_blank" rel="noopener">Instagram</a>
 <a href="https://youtube.com/@gharnirmann?si=tboQalG5eQY1qFC8" target="_blank" rel="noopener">YouTube</a>
 </nav>
-<p>© Confident Closer</p>
+<p>© CEG TOOL ERP SYSTEM</p>
 </footer>
-<footer>CEG Payment Assurance | Confident Closer</footer>
+
 
 <script>
 const SUPABASE_URL="https://wcsnpazppvuwyzohxxpx.supabase.co";
