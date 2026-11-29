@@ -837,7 +837,23 @@ function toggleProjectCodeOverride(){
  $("projectCodeOverrideNote").classList.toggle("hidden",!enabled);
  if(enabled)input.focus();
 }
+function renderClientAssignedProjects(){
+ const tabs=$("clientProjectTabs");
+ if(!tabs)return;
+ const clientView=!isAdmin();
+ tabs.classList.toggle("hidden",!clientView);
+ if(!clientView)return;
+ const assigned=projects.filter(p=>p.workflow_stage!=="final"&&clients.some(c=>c.id===p.client_id));
+ const target=$("clientResubmitProjects");
+ if(!target)return;
+ target.innerHTML=assigned.length?assigned.map(p=>{
+  const ready=!!p.project_start_date;
+  const client=clients.find(c=>c.id===p.client_id);
+  return '<div class="project"><b>'+esc(p.project_code||"Project ID pending")+' — '+esc(p.project_name||"Untitled Project")+'</b><p><span class="status '+(ready?"yellow":"neutral")+'">'+(ready?"Submitted · Awaiting Admin Review":"Ready for Your Details")+'</span></p><p>Customer: '+esc(client?.client_name||"")+' | Type: '+esc(p.project_type||"—")+'</p>'+(ready?'<p>Start: '+esc(p.project_start_date||"—")+' | Expected End: '+esc(p.expected_project_end_date||"—")+'</p><p class="muted">Your details have been submitted. Admin review status will update here.</p>':'<p class="muted">Complete the remaining project details to begin.</p><button type="button" data-complete-project="'+esc(p.id)+'">Complete Project</button>')+'</div>';
+ }).join(""):"<p class='muted'>No projects assigned by Admin yet.</p>";
+}
 function render(){
+ renderClientAssignedProjects();
  renderClientProjectSummary();
  const approvedProjects=projects.filter(p=>p.workflow_stage==="final");
  const totalValue=approvedProjects.reduce((sum,p)=>sum+Number(p.billing_amount_with_tax??p.project_value??0),0);
@@ -942,11 +958,7 @@ function render(){
  $("finalProjects").innerHTML=finalMarkup;
  $("adminProjectLists").classList.toggle("hidden",!isAdmin());
  $("clientProjectTabs").classList.toggle("hidden",isAdmin());
- const clientPendingProjects=projects.filter(p=>p.workflow_stage!=="final");
- $("clientResubmitProjects").innerHTML=clientPendingProjects.length?clientPendingProjects.map(p=>{const ready=!!p.project_start_date;return `<div class="project"><b>${esc(p.project_code||"Project ID pending")} — ${esc(p.project_name||"Untitled Project")}</b><p><span class="status ${ready?"yellow":"neutral"}">${ready?"Submitted · Awaiting Admin Review":"Ready for Your Details"}</span></p><p>Customer: ${esc(clients.find(c=>c.id===p.client_id)?.client_name||"")} | Type: ${esc(p.project_type||"—")}</p>${ready?`<p>Start: ${esc(p.project_start_date||"—")} | Expected End: ${esc(p.expected_project_end_date||"—")}</p><p class="muted">Your details have been submitted. Admin review status will update here.</p>`:`<p class="muted">Complete the remaining project details to begin.</p><button type="button" data-complete-project="${esc(p.id)}">Complete Project</button>`}</div>`}).join(""):"<p class='muted'>No projects assigned by Admin yet.</p>";
- $("clientFinalProjects").innerHTML=finalMarkup;
- $("finalProjectTabBtn").classList.toggle("hidden",finalProjects.length===0);
- if(!finalProjects.length){$("finalProjectTab").classList.add("hidden");$("resubmitProjectTab").classList.remove("hidden");document.querySelectorAll("[data-client-tab]").forEach(b=>b.classList.toggle("active",b.dataset.clientTab==="resubmitProjectTab"));}
+ renderClientAssignedProjects();
  renderAdminClientSidebar();setupRecordFilters();renderRecords();
  $("clientList").innerHTML=clients.length?clients.map(c=>{const company=companies.find(x=>x.id===c.company_id);return `<div class="project"><b>${esc(c.client_name)}</b><p>Company: ${esc(company?.company_name||"Not linked")} | Category: ${esc(c.client_category||"—")}</p><p>${esc(c.email||"")} ${c.phone?"| "+esc(c.phone):""}</p></div>`}).join(""):"<p class='muted'>No clients registered yet.</p>";
  $("history").innerHTML=payments.length?payments.map(p=>{
