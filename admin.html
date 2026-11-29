@@ -633,7 +633,7 @@ async function createAdminProject(){
  try{
   const {data:generated,error:genError}=await db.rpc("generate_project_code",{p_project_name:"Project"});
   if(genError||!generated)throw new Error(genError?.message||"Project ID generation failed.");
-  const digits=String(generated).match(/\\d+/g)?.join("")||"";
+  const digits=String(generated).match(/\d+/g)?.join("")||"";
   if(!digits)throw new Error("The existing Project ID generator returned an invalid ID.");
   const projectCode="CEG"+digits.padStart(4,"0");
   const payload={client_id:clientId,project_code:projectCode,ceg_date:cegDate,project_name:name,project_location:$("creationProjectLocation").value.trim()||null,project_type:type,status:"active",workflow_stage:"revision",revision_no:1,created_by:user.id,project_hold:false,billing_done:false};
