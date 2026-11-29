@@ -1015,7 +1015,7 @@ function openCustomerCompletionProject(projectId){
  $("projectCodeInput").value=p.project_code||"";$("projectCodeInput").readOnly=true;
  $("projectClientAdminOnly").classList.add("hidden");
  $("projectClientNameDisplay").value=companies.find(x=>x.id===c.company_id)?.company_name||c.client_name||"";
- $("projectCegDate").value=p.ceg_date||"";
+ $("projectCegDate").value=p.ceg_date||"";$("projectCegDate").disabled=true;
  $("projectName").value=p.project_name||"";$("projectName").readOnly=true;
  $("projectLocation").value=p.project_location||"";$("projectLocation").readOnly=true;
  $("projectType").value=p.project_type||"";$("projectType").disabled=true;
@@ -1053,7 +1053,7 @@ async function saveCustomerProjectCompletion(){
   if(paymentError){alert("Project details saved, but payment submission failed: "+paymentError.message);await load();return;}
  }
  clientCompletingProjectId=null;
- $("projectName").readOnly=false;$("projectLocation").readOnly=false;$("projectType").disabled=false;
+ $("projectName").readOnly=false;$("projectLocation").readOnly=false;$("projectType").disabled=false;$("projectCegDate").disabled=false;
  $("projectForm").classList.add("hidden");$("saveProject").textContent="Save Project";$("projectForm").querySelector("h3").textContent="Add Project";
  alert("Project details submitted to Admin for review.");
  await load();
