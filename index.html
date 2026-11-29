@@ -1047,18 +1047,19 @@ async function saveCustomerProjectCompletion(){
  const start=$("projectStart").value,end=$("expectedProjectEnd").value;
  if(!start||!end||durationBetween(start,end)<=0){alert("Enter Project Start Date and a valid Expected Project End Date.");return;}
  const payload={project_start_date:start,expected_project_end_date:end,expected_duration_days:durationBetween(start,end),execution_stage:$("projectExecutionStage").value||null,execution_stage_remarks:$("executionStageRemarks").value.trim()||null,actual_project_end_date:$("projectEnd").value||null,project_end_date:$("projectEnd").value||null,wip_delay_reason:$("projectWipReason").value||null,project_execution_remarks:$("projectExecutionRemarks").value.trim()||null,project_value:$("projectApproxValue").value===""?null:Number($("projectApproxValue").value),billing_done:$("billingDone").value==="true",billing_date:$("billingDate").value||null,billing_amount_with_tax:$("billingAmount").value===""?null:Number($("billingAmount").value),material_dispatch_date:$("materialDispatch").value||null,material_delivered_date:$("materialDelivered").value||null,billing_delay_reason:$("projectBillingDelayReason").value||null,payment_delay_reason:$("projectPaymentDelayReason").value||null,client_remarks:$("projectRemarks").value.trim()||null};
+ const payType=$("projectPaymentType").value,payAmount=$("projectPaymentAmount").value,payDate=$("projectPaymentDate").value;
+ if((payType||payAmount||payDate)&&(!payType||!payAmount||Number(payAmount)<=0||!payDate)){alert("For a payment entry, select Full or Part and enter amount and date together.");return;}
  const {error}=await db.from("projects").update(payload).eq("id",id).select("id").single();
  if(error){alert("Project submission failed: "+error.message);return;}
- const payType=$("projectPaymentType").value,payAmount=$("projectPaymentAmount").value,payDate=$("projectPaymentDate").value;
+ let paymentSaveError=null;
  if(payType||payAmount||payDate){
-  if(!payType||!payAmount||Number(payAmount)<=0||!payDate){alert("Project details saved, but payment was not submitted. Enter payment type, amount and date together.");await load();return;}
   const {error:paymentError}=await db.from("payments").insert({project_id:id,amount:Number(payAmount),payment_date:payDate,payment_type:payType,status:"recorded",recorded_by:user.id,notes:"Client payment entry awaiting Admin verification"});
-  if(paymentError){alert("Project details saved, but payment submission failed: "+paymentError.message);await load();return;}
+  paymentSaveError=paymentError;
  }
  clientCompletingProjectId=null;
  $("projectName").readOnly=false;$("projectLocation").readOnly=false;$("projectType").disabled=false;$("projectCegDate").disabled=false;
  $("projectForm").classList.add("hidden");$("saveProject").textContent="Save Project";$("projectForm").querySelector("h3").textContent="Add Project";
- alert("Project details submitted to Admin for review.");
+ alert(paymentSaveError?"Project details submitted to Admin. Payment entry could not be saved: "+paymentSaveError.message:"Project details submitted to Admin for review.");
  await load();
 }
 async function addProject(){
