@@ -1,0 +1,1615 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CEG TOOL ERP SYSTEM</title>
+<meta name="theme-color" content="#123d75">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fb;color:#182b45;font-family:Arial,sans-serif;font-size:32px}
+header{background:#123d75;color:white;padding:22px}
+header h2{margin:0}
+header p{font-size:26px;color:#d5e3f5;margin:7px 0 0}
+main{max-width:900px;margin:auto;padding:16px}
+.panel,.card,.project{background:white;padding:16px;border-radius:12px;margin:12px 0;box-shadow:0 2px 8px #0001}
+h3{font-size:34px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.card small{color:#718096}
+.amount{font-size:44px;font-weight:bold;color:#123d75;margin-top:8px}
+label{display:block;font-size:24px;font-weight:bold;margin-top:10px}
+input,select{width:100%;padding:13px;margin:6px 0;border:1px solid #d5dfeb;border-radius:8px;font-size:28px}
+button{font-size:32px;padding:12px 15px;border:0;border-radius:8px;background:#1765bd;color:white;font-weight:bold;margin:4px}
+.secondary{background:#e6effb;color:#174c88}
+.danger{background:#fff0ef;color:#bd3939}
+.hidden{display:none!important}
+.muted{font-size:24px;color:#78889a}
+.row,.actions{display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap}
+.badge{display:inline-block;background:#e4f5ec;color:#187449;padding:5px 9px;border-radius:20px;font-size:22px}
+.notice{background:#fff8e8;padding:12px;border-radius:8px;font-size:24px;color:#795b19}
+.project p{font-size:24px;color:#66768a}
+footer{text-align:center;padding:25px;color:#8190a3;font-size:22px}
+.dashboard-intro{margin:14px 0 18px;padding:16px;border-radius:14px;background:linear-gradient(120deg,#eaf3ff,#fff);border:1px solid #d8e6f7}.dashboard-intro h3{margin:0 0 6px;color:#163f70}.dashboard-intro p{margin:0;color:#63758c;font-size:26px}.role-pill{display:inline-block;margin-top:10px;padding:6px 10px;border-radius:20px;background:#fff;color:#164d88;font-size:22px;font-weight:bold}.client-view .dashboard-intro{background:linear-gradient(120deg,#edf8f2,#fff);border-color:#d6ecdf}.client-view .dashboard-intro h3{color:#176342}.client-view #delayDashboard,.client-view #clientActionDashboard,.client-view #summaryPanel,.client-view #paymentHistorySection,.client-view #adminClientSidebar,.client-view .records-layout,.client-view #adminClientListSection,.client-view #projectClientAdminOnly{display:none!important}.client-view #projects,.client-view #finalProjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}.client-view .project{border:1px solid #dcebe2}.admin-submission-card{border:1px solid #dce5ef}.admin-submission-card p{margin:7px 0}.dashboard-actions{background:#fff;padding:12px;border-radius:14px;box-shadow:0 2px 10px #0000000b;margin:12px 0}
+.chartbox{background:#f7f9fc;border:1px solid #dfe7f1;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 3px 12px #173d6b0b}
+.cta-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:12px}.cta-heading h3{margin:0 0 5px;color:#173d6b}.cta-heading p{margin:0;color:#6d7d90;font-size:24px}
+.cta-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cta-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:13px;min-width:0}
+.cta-card.attention{border-top:4px solid #d69a18}.cta-card.critical{border-top:4px solid #d74646}
+.cta-card h4{font-size:26px;line-height:1.35;margin:0 0 7px;color:#263b55}.cta-card .cta-level{font-size:20px;font-weight:bold;text-transform:uppercase;letter-spacing:.5px;color:#78889a}
+.cta-count{font-size:56px;line-height:1.1;font-weight:800;color:#183f70;margin:5px 0}.cta-rule{font-size:22px;color:#78889a}.cta-list{border-top:1px solid #edf1f6;margin-top:9px;padding-top:7px;font-size:22px;color:#526276;max-height:130px;overflow:auto}.cta-list div{padding:4px 0;border-bottom:1px solid #f0f3f7}.cta-empty{color:#8290a0;font-style:italic}
+.summary-table-wrap{overflow-x:auto;margin-top:14px}.summary-table{width:100%;border-collapse:collapse;background:#fff;font-size:24px;min-width:760px}.summary-table th,.summary-table td{padding:10px 8px;border-bottom:1px solid #e8edf4;text-align:left;vertical-align:top}.summary-table th{background:#edf3fa;color:#294766;white-space:nowrap}.summary-table tfoot td{font-weight:800;background:#f4f7fb}.summary-sub{display:block;color:#7a899b;font-size:20px;margin-top:3px}.summary-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.summary-kpi{background:#fff;border:1px solid #e1e8f0;border-radius:10px;padding:10px}.summary-kpi small{display:block;color:#718096;font-size:20px}.summary-kpi b{display:block;color:#173d6b;font-size:34px;margin-top:4px}.summary-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.summary-overview-item{background:#f7f9fc;border:1px solid #e1e8f0;border-radius:10px;padding:13px;min-width:0}.summary-overview-item small{display:block;color:#718096;font-size:22px}.summary-overview-item strong{display:block;color:#173d6b;font-size:34px;margin-top:5px;overflow-wrap:anywhere}.summary-overview-item .service-list{font-size:24px;line-height:1.45;color:#294766;margin-top:6px}
+.performance-dashboard{margin:14px 0 20px;padding:16px;border:1px solid #dce5ef;border-radius:14px;background:#fff}
+.performance-dashboard h3{margin:0 0 6px;color:#173d6b}
+.performance-dashboard .muted{margin:0 0 12px}
+.performance-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.performance-kpi{background:#f7f9fc;border:1px solid #e1e8f0;border-radius:10px;padding:12px;min-width:0}
+.performance-kpi small{display:block;color:#718096;font-size:20px}
+.performance-kpi strong{display:block;color:#173d6b;font-size:32px;margin-top:5px;overflow-wrap:anywhere}
+.report-section-heading{margin:22px 0 5px;color:#173d6b;font-size:27px}
+.report-highlights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:12px 0 18px}
+.report-highlight{background:#fff;border:1px solid #e1e8f0;border-left:5px solid #d69a18;border-radius:12px;padding:13px;min-width:0;box-shadow:0 3px 12px #173d6b0a}
+.report-highlight.critical{border-left-color:#d74646}
+.report-highlight.healthy{border-left-color:#23845b}
+.report-highlight-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.report-highlight h4{font-size:23px;line-height:1.25;margin:0 0 4px;color:#243b56}
+.report-highlight small{font-size:17px;color:#718096}
+.report-highlight-top>strong{font-size:38px;line-height:1;color:#173d6b;white-space:nowrap}
+.report-highlight.critical .report-highlight-top>strong{color:#bd3939}
+.report-highlight.healthy .report-highlight-top>strong{color:#187449}
+.report-highlight-details{border-top:1px solid #edf1f6;margin-top:10px;padding-top:7px;font-size:17px;line-height:1.45;color:#526276;max-height:125px;overflow:auto}
+.report-highlight-details>div{padding:3px 0;border-bottom:1px solid #f0f3f7}
+@media(max-width:520px){.report-highlights{grid-template-columns:1fr}.report-highlight h4{font-size:21px}}
+
+.performance-pie-layout{display:grid;grid-template-columns:minmax(180px,240px) 1fr;gap:18px;align-items:center;margin-top:14px}
+.performance-pie{width:100%;max-width:230px;aspect-ratio:1;border-radius:50%;margin:auto;border:1px solid #dce5ef;box-shadow:inset 0 0 0 1px #ffffff66}
+.performance-legend{display:grid;gap:9px}
+.performance-legend-item{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:22px;color:#334a65}
+.performance-legend-label{display:flex;align-items:center;gap:8px}
+.performance-dot{width:13px;height:13px;border-radius:50%;flex:none}
+.performance-table-wrap{overflow-x:auto;margin-top:14px}
+.performance-table{width:100%;min-width:600px;border-collapse:collapse;font-size:20px}
+.performance-table th,.performance-table td{padding:9px;border-bottom:1px solid #e7edf4;text-align:left}
+.performance-table th{background:#edf3fa;color:#294766}
+@media(max-width:520px){.performance-pie-layout{grid-template-columns:1fr}.performance-kpis{grid-template-columns:1fr 1fr}}@media(max-width:420px){.summary-overview{grid-template-columns:1fr}}@media(max-width:420px){.summary-kpis{grid-template-columns:1fr}}
+@media(max-width:420px){.cta-grid{grid-template-columns:1fr}}
+.status{display:inline-block;padding:5px 9px;border-radius:20px;font-size:22px;font-weight:bold;margin:3px}
+.green{background:#e4f5ec;color:#187449}.yellow{background:#fff4d6;color:#946200}.red{background:#fff0ef;color:#bd3939}.neutral{background:#edf1f6;color:#526276}
+.project-summary-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;border:1px solid #dfe7f1;border-radius:12px}.project-summary-scroll table{border-collapse:separate;border-spacing:0;table-layout:fixed;min-width:3900px;width:max-content;font-size:18px}.project-summary-scroll th,.project-summary-scroll td{border-right:1px solid #dfe7f1;border-bottom:1px solid #dfe7f1;padding:11px 10px;white-space:normal;overflow-wrap:break-word;word-break:normal;vertical-align:top;width:112px;min-width:112px;max-width:150px;line-height:1.35}.project-summary-scroll th{background:#eaf1fa;color:#21456d;position:sticky;top:0;z-index:1;font-size:17px;font-weight:800;text-align:left}.project-summary-scroll th .summary-col-number{display:block;font-size:13px;color:#6b83a0;letter-spacing:.04em;margin-bottom:4px}.project-summary-scroll th .summary-col-name{display:block;white-space:normal;overflow-wrap:normal;word-break:normal}.project-summary-scroll td{background:#fff;overflow-wrap:anywhere}
+.project-summary-scroll th:nth-child(37),.project-summary-scroll td:nth-child(37){width:290px;min-width:290px;max-width:290px}.project-summary-scroll .summary-remarks{max-height:116px;overflow:auto;padding:8px 10px;background:#f6f8fc;border-left:3px solid #b8cbe2;border-radius:7px;color:#30445d;font-size:16px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;overscroll-behavior:contain}.project-summary-scroll td:last-child{vertical-align:top}.project-summary-scroll td:last-child button{white-space:nowrap}.project-summary-scroll tr:hover td{background:#f7faff}.project-summary-scroll th:last-child,.project-summary-scroll td:last-child{width:150px;min-width:150px;max-width:150px;position:sticky;right:0}.project-summary-scroll th:last-child{z-index:3;background:#eaf1fa}.project-summary-scroll td:last-child{z-index:2;background:#fff;white-space:nowrap}.project-summary-scroll button{font-size:15px;padding:8px 10px;margin:2px;white-space:normal}.project-summary-scroll .summary-edit-button{background:#e6effb;color:#174c88}.project-summary-scroll .summary-delete-button{background:#fff0ef;color:#bd3939}.project-summary-help{font-size:14px;color:#718096;margin:8px 2px 0}.client-view #adminTrackingBtn,.client-view #recordPaymentBtn,.client-view #exportBtn,.client-view #refreshBtn,.client-view #projectLockNote{display:none!important}.client-view #clientProjectSummary{display:block!important}.client-view #projectClientAdminOnly{display:none!important}.client-only-project-field{display:none}.client-view .client-only-project-field{display:block}.client-view #staff>.actions #addEntryBtn,.client-view #staff>.actions #addProjectBtn{display:inline-block!important}@media(min-width:650px){.grid{grid-template-columns:repeat(4,1fr)}}
+
+.table-wrap{overflow-x:auto;background:#fff;border-radius:10px;margin:10px 0;box-shadow:0 2px 8px #0001}
+#recordsTable{border-collapse:collapse;width:100%;min-width:1450px;font-size:24px}
+#recordsTable th,#recordsTable td{border:1px solid #e1e8f0;padding:9px 10px;text-align:left;white-space:nowrap}
+#recordsTable th{background:#eaf1fa;color:#173d6b;position:sticky;top:0;z-index:1;white-space:normal;min-width:105px;max-width:125px;line-height:1.25;vertical-align:bottom;overflow-wrap:break-word}
+.filters{display:grid;grid-template-columns:repeat(2,minmax(130px,1fr));gap:8px}
+@media(min-width:700px){.filters{grid-template-columns:repeat(5,minmax(130px,1fr))}}
+
+/* Admin email-style client navigation */
+.records-layout{display:flex;gap:12px;align-items:stretch;margin:12px 0}
+.client-sidebar{width:215px;min-width:215px;background:#fff;border:1px solid #e1e8f0;border-radius:12px;padding:12px;box-shadow:0 2px 8px #0001}
+.client-sidebar h4{margin:5px 8px 12px;font-size:26px;color:#526276}
+.client-nav{display:block;width:100%;margin:3px 0;text-align:left;background:transparent;color:#29415f;border-radius:7px;font-weight:500}
+.client-nav.active{background:#e6effb;color:#124d8d;font-weight:bold}
+.records-main{flex:1;min-width:0}
+@media(max-width:650px){.records-layout{display:block}.client-sidebar{width:100%;min-width:0;margin-bottom:10px}.client-nav{width:auto;display:inline-block}}
+
+.cc-header{text-align:center}.cc-header .cc-whatsapp{display:inline-block;background:#16a34a;color:#fff;text-decoration:none;font-weight:bold;padding:10px 16px;border-radius:24px;margin-bottom:12px;box-shadow:0 3px 8px #0002}.cc-header .cc-whatsapp:hover{background:#15803d}.cc-header .cc-brand{font-size:30px;font-weight:800;letter-spacing:.3px}.cc-header .cc-top-cta{display:inline-block;margin:8px auto 4px;padding:13px 25px;border-radius:30px;background:#f5c451;color:#173d6b;text-decoration:none;font-size:23px;font-weight:800;box-shadow:0 4px 10px #0003;border:2px solid #ffe29a}.cc-header .cc-top-cta:hover{background:#ffda78}.cc-footer{background:#123d75;color:#fff;margin-top:24px;padding:24px 16px;text-align:center;font-size:22px}.cc-footer p{margin:8px 0;color:#d5e3f5}.cc-footer nav{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px 20px;margin:14px auto;max-width:900px}.cc-footer a{color:#fff;text-decoration:underline;font-weight:bold;overflow-wrap:anywhere}@media(max-width:480px){.cc-header{padding:18px 12px}.cc-footer nav{flex-direction:column;gap:12px}.cc-footer{font-size:20px}}
+
+.form-section{border:1px solid #dce5ef;border-radius:12px;padding:14px;margin:14px 0;background:#fbfcfe}
+.form-section h4{margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid #e4ebf3;color:#174777;font-size:17px;letter-spacing:.2px}
+.form-section label{margin-top:11px}
+.form-section input,.form-section select,.form-section textarea{margin-bottom:5px}.form-section textarea{width:100%;min-height:100px;padding:13px;border:1px solid #d5dfeb;border-radius:8px;font-size:26px;font-family:Arial,sans-serif;resize:vertical}.client-project-tabs{margin:14px 0}.client-tabbar{display:flex;gap:8px;flex-wrap:wrap;background:#fff;padding:10px;border-radius:12px}.client-tab{background:#e6effb;color:#174c88}.client-tab.active{background:#1765bd;color:#fff}.client-project-tab{margin-top:12px}
+body.admin-view #app > :not(.row):not(#adminClientWorkspace){display:none!important} .client-view .admin-only-field{display:none!important}.client-view #projectPaymentSection{display:block!important;visibility:visible!important;opacity:1!important}.client-view #projectPaymentSection label,.client-view #projectPaymentSection input,.client-view #projectPaymentSection select{display:block!important;visibility:visible!important}
+
+/* CEG TOOL ERP SYSTEM — unified premium interface */
+:root{--ceg-navy:#0b1f3a;--ceg-blue:#153b66;--ceg-gold:#d7ad52;--ceg-ink:#17263b;--ceg-muted:#66758a;--ceg-line:#e2e8f0;--ceg-bg:#f4f6fa}
+body{background:var(--ceg-bg)!important;color:var(--ceg-ink)!important;font-size:16px!important;line-height:1.5}
+.cc-header{background:linear-gradient(120deg,#081a31 0%,#12365f 68%,#1a4773 100%)!important;color:#fff!important;padding:26px 18px!important;text-align:center;border-bottom:4px solid var(--ceg-gold);box-shadow:0 5px 18px #07172b24}
+.cc-header h2{font-size:clamp(24px,4vw,34px)!important;line-height:1.2;letter-spacing:.3px;color:#fff;margin:8px 0!important}
+.cc-header #headerSubtitle{font-size:15px!important;color:#e6edf6!important;margin:8px 0!important}
+.cc-header .cc-brand{display:none!important}
+.cc-header .cc-top-cta{display:none!important}
+.cc-header>p:last-child{font-size:13px!important;color:#e6edf6!important;margin:9px 0 0!important}
+.cc-header .cc-whatsapp{display:inline-block;background:var(--ceg-gold)!important;color:#10243d!important;padding:9px 15px!important;border-radius:24px;font-size:14px!important;font-weight:800;text-decoration:none;box-shadow:0 3px 9px #0002}
+main{max-width:1120px!important;padding:20px!important}
+h3{font-size:22px!important;color:#17385e}
+.panel,.card,.project{border:1px solid var(--ceg-line);border-radius:15px!important;box-shadow:0 5px 18px #10243d0b!important;padding:18px!important}
+.grid{gap:14px!important}
+label{font-size:15px!important;color:#263b56}
+input,select,textarea{font-size:16px!important;padding:12px!important;border:1px solid #cbd5e1!important;border-radius:9px!important;background:#fff}
+button{font-size:15px!important;padding:11px 17px!important;border-radius:9px!important;background:var(--ceg-blue)!important;color:#fff!important;transition:transform .15s ease,box-shadow .15s ease}
+button:hover{transform:translateY(-1px);box-shadow:0 4px 10px #0b1f3a22}
+button.secondary{background:#e9eef5!important;color:#17385e!important}
+button.danger{background:#fff0ef!important;color:#a83232!important}
+.amount{font-size:30px!important;color:#17385e}
+.muted,.project p,.notice{font-size:14px!important}
+.form-section{background:#fbfcfe;border-color:#dce4ee;border-radius:13px}
+.form-section h4{font-size:16px!important;color:#17385e}
+.badge{font-size:12px!important}
+.cc-footer{background:#0b1f3a!important;border-top:3px solid var(--ceg-gold);font-size:14px!important}
+.cc-footer strong{font-size:18px;color:#fff}
+.cc-footer p{font-size:13px!important}
+.cc-footer nav{gap:10px 18px}
+.cc-footer a{font-size:13px}
+@media(max-width:640px){
+ main{padding:12px!important}
+ .grid{grid-template-columns:1fr!important}
+ .panel,.card,.project{padding:14px!important}
+ .cc-header{padding:20px 12px!important}
+ .cc-header h2{font-size:24px!important}
+ .cc-header .cc-whatsapp{font-size:13px!important}
+ button{max-width:100%}
+}
+
+</style>
+</head>
+<body>
+<header class="cc-header">
+<a class="cc-whatsapp" href="https://wa.me/917894531187" target="_blank" rel="noopener">WhatsApp: +91 78945 31187</a>
+<h2>CEG TOOL ERP SYSTEM</h2>
+<p id="headerSubtitle">Automation of Business Execution, Quality & Payment</p>
+</header>
+<main>
+<section id="auth" class="panel">
+<h3>Login / Create Account</h3>
+<label>Login Method</label>
+<div class="actions dashboard-actions"><button type="button" id="passwordModeBtn">Mobile / Email + Password</button><button type="button" id="whatsappModeBtn" class="secondary">WhatsApp OTP</button></div>
+<label>Email or Mobile Number</label><input id="email" type="text" placeholder="Email or 10-digit mobile number">
+<div id="passwordLoginFields"><label>Password</label><input id="password" type="password" placeholder="Password"></div>
+<div id="otpLoginFields" class="hidden"><label>WhatsApp OTP</label><input id="phoneOtp" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP"><button type="button" id="verifyWhatsAppOtpBtn">Verify OTP & Login</button><p class="muted">First tap “Send WhatsApp OTP”. Use the mobile number registered with CEG.</p></div>
+<label id="fullNameLabel">Full Name (new account)</label><input id="fullName" placeholder="Your full name">
+<button id="loginBtn">Login</button>
+<button id="sendWhatsAppOtpBtn" class="hidden">Send WhatsApp OTP</button>
+<button id="signupBtn" class="secondary">Create Account</button>
+<p id="message" class="muted"></p>
+<p class="notice">New accounts receive Client access. Admin access is assigned separately. To link a Client login, use the same email address or mobile number saved by Admin in the client entry.</p>
+</section>
+
+<section id="app" class="hidden">
+<div class="row"><h3 id="welcome">Dashboard</h3><button id="logoutBtn" class="secondary">Logout</button></div>
+<p id="roleText" class="muted"></p>
+<div class="dashboard-intro"><h3 id="dashboardTitle">Your workspace</h3><p id="dashboardDescription">Manage your projects and updates.</p><span id="rolePill" class="role-pill">Secure workspace</span></div>
+<section id="summaryPanel" class="panel">
+<h3 style="margin-top:0">Summary</h3>
+<div id="summaryContent" class="summary-overview"></div>
+</section>
+<div id="delayDashboard" class="chartbox hidden"></div>
+<div id="clientActionDashboard" class="chartbox hidden"></div>
+
+<section id="adminClientWorkspace" class="panel hidden">
+<div class="client-tabbar admin-workspace-tabs">
+ <button type="button" class="client-tab active" data-admin-tab="adminSubmissionsPanel" aria-controls="adminSubmissionsPanel" aria-selected="true">Client Submissions</button>
+ <button type="button" class="client-tab" data-admin-tab="adminSummaryPanel" aria-controls="adminSummaryPanel" aria-selected="false">Summary</button>
+ <button type="button" class="client-tab" data-admin-tab="adminRevisionPanel" aria-controls="adminRevisionPanel" aria-selected="false">Revision</button>
+ <button type="button" class="client-tab" data-admin-tab="adminReportsPanel" aria-controls="adminReportsPanel" aria-selected="false">Reports</button>
+</div>
+<section id="adminSubmissionsPanel" class="client-project-tab">
+ <h3>Client Submissions</h3>
+ <p class="muted">Open a client-submitted Project ID to review and edit the original filled project template. Changes stay on the same project record.</p>
+ <div id="adminSubmissionList"></div>
+ <section class="form-section"><h4>Projects Ready to Publish</h4><p class="muted">Review and publish projects here after checking the saved details.</p><div id="adminPublishQueue"><p class="muted">Loading unpublished projects…</p></div></section>
+ <div id="adminProjectFormHost"></div>
+</section>
+<section id="adminSummaryPanel" class="client-project-tab hidden">
+ <h3>Summary</h3><p class="muted">Separate Sl. No. and Project ID · 35 published fields · Delete.</p>
+ <div class="table-wrap project-summary-scroll"><table id="adminProjectSummaryTable"><thead id="adminProjectSummaryHead"></thead><tbody id="adminProjectSummaryRows"><tr><td colspan="38" class="muted">Loading projects…</td></tr></tbody></table></div>
+</section>
+<section id="adminRevisionPanel" class="client-project-tab hidden">
+ <h3>Revision</h3><p class="muted">Edit any previously published project and republish the latest version. The same project record is retained; a republished Project ID receives the r suffix.</p>
+ <div id="adminRevisionFormHost"></div>
+ <div class="table-wrap"><table><thead><tr><th>Sl. No.</th><th>Project ID</th><th>Client</th><th>Project Name</th><th>Current Revision</th><th>Action</th></tr></thead><tbody id="adminRevisionRows"><tr><td colspan="6" class="muted">Loading published projects…</td></tr></tbody></table></div>
+</section>
+<section id="adminReportsPanel" class="client-project-tab hidden">
+ <h3>Final Project Reports</h3>
+ <p class="muted">Published projects and their generated report data appear here.</p>
+ <section class="performance-dashboard" id="adminPerformanceDashboard">
+  <h3>Project Performance Dashboard</h3>
+  <p class="muted">Live figures from all active projects. Billing-ready aging is calculated from Expected Project End Date.</p>
+  <div id="adminPerformanceStats" class="performance-kpis"></div>
+  <h3 class="report-section-heading">Project Attention Overview</h3>
+  <p class="muted">Six separate indicators to identify project risks and on-time performance.</p>
+  <div id="adminReportHighlights" class="report-highlights"></div>
+  <h3 style="font-size:27px;margin-top:18px">Project Status Distribution</h3>
+  <div id="adminStatusPie"></div>
+  <div id="adminBillingReadyAging"></div>
+ </section>
+ <h3>Final Project Report Summary</h3>
+ <div class="summary-overview" id="adminReportStats"></div>
+ <div class="actions">
+  <button type="button" id="downloadAdminExcelBtn">Download Excel Report (.xlsx)</button>
+  <button type="button" id="downloadAdminCsvBtn" class="secondary">Download CSV Summary</button>
+ </div>
+ <p id="adminReportMessage" class="notice">The Excel Summary and 35-Field Register contain the same 35 final-published fields, with matching labels and data.</p>
+</section>
+</section>
+
+<section id="staff" class="hidden">
+<div class="actions">
+<button id="addEntryBtn" data-toggle="clientForm">+ Add Entry</button>
+<button id="addProjectBtn" data-toggle="projectForm">+ Add Project</button>
+<button id="adminTrackingBtn" data-toggle="adminTrackingForm">Add Revision</button>
+<button id="recordPaymentBtn" data-toggle="paymentForm">+ Submit / Record Payment</button>
+<button id="exportBtn" class="secondary">Export Report</button>
+<button id="refreshBtn" class="secondary">Refresh</button>
+</div>
+<p id="projectLockNote" class="notice">Add Entry must be saved successfully before Add Project is unlocked.</p>
+<div id="clientForm" class="panel hidden">
+<h3>Add Entry</h3>
+<label>Client Name *</label><input id="clientName" required placeholder="Enter client / contact name">
+<label>Name of Company *</label><input id="newCompanyName" required placeholder="e.g. Building Materials, JRS or TKS">
+<label>Category *</label><select id="clientCategory" required>
+<option value="">Select category</option><option>Individual</option><option>Contractor Civil</option><option>Contractor Interior</option><option>Architect</option><option>Interior Designer</option><option>Builder</option><option>SCM-WS</option><option>SCM-Ret</option><option>Manufacturer</option>
+</select>
+<label>Email *</label><input id="clientEmail" type="email" required placeholder="Enter email address">
+<label>Mobile Number *</label><input id="clientPhone" type="tel" inputmode="tel" required placeholder="10-digit mobile number">
+<p class="muted">All five fields are mandatory. Use the same email and mobile number registered for this account.</p>
+<button id="saveClient">Save Entry</button>
+<button data-close="clientForm" class="secondary">Cancel</button>
+</div>
+<section id="clientProjectSummary" class="panel">
+<h3>Summary</h3><p class="muted">Separate Sl. No. and Project ID, followed by all 35 published fields.</p>
+<div class="table-wrap project-summary-scroll"><table id="clientProjectSummaryTable"><thead id="clientProjectSummaryHead"></thead><tbody id="clientProjectSummaryRows"><tr><td colspan="38" class="muted">No final-published projects yet.</td></tr></tbody></table></div></section>
+<div id="projectForm" class="panel hidden"><h3>Add Project</h3>
+<div class="form-section"><h4>Add Project · 35 Fields</h4>
+<label>Project ID *</label><div class="actions"><input id="projectCodeInput" readonly placeholder="Generating Project ID…" aria-label="Project ID"><button type="button" id="overrideProjectCodeBtn" class="secondary admin-only-field">Edit ID</button></div><p id="projectCodeOverrideNote" class="muted admin-only-field hidden">Manual ID override is enabled. Use a unique CEG ID.</p>
+<div id="projectClientAdminOnly"><label>Client Name</label><select id="projectClient"></select></div>
+<div class="client-only-project-field"><label>Customer Name</label><input id="projectCustomerNameDisplay" readonly></div>
+<div class="client-only-project-field"><label>1. Company Name</label><input id="projectClientNameDisplay" readonly></div>
+<label>2. CEG Date *</label><input id="projectCegDate" type="date" required>
+<label>3. Project Name *</label><input id="projectName" placeholder="Enter project name">
+<button type="button" id="generateProjectCodeBtn" class="secondary">Regenerate Project ID</button><p id="projectCodePreview" class="notice hidden"></p>
+<label>4. Project Location</label><textarea id="projectLocation" placeholder="Enter project location"></textarea>
+<label>5. Project Type *</label><select id="projectType"><option value="">Select project type</option><option>Civil - Footing and Plinth</option><option>Civil - Structure upto Slab</option><option>Civil - Slab</option><option>Civil - Brick work super structure</option><option>Civil - Plastering Tiles</option><option>Civil - Door Window Gril Glass</option><option>Civil - MEP</option><option>Civil - Pain and Finish</option><option>Interior - plywood work</option><option>Interior - lamination</option><option>Interior - hardware fitting</option><option>Materials Supply</option><option>Design Drawing</option><option>Skill Training</option><option>Others</option></select>
+<label>6. Execution Stage</label><select id="projectExecutionStage"><option value="">Select execution stage</option><option>WIP</option><option>Delay</option><option>Hold</option></select><label>Execution Stage Remarks</label><textarea id="executionStageRemarks" placeholder="Add remarks about the execution stage"></textarea>
+<label>7. Project Start Date *</label><input id="projectStart" type="date" required data-start-for="expectedProjectEnd">
+<label>8. Expected Project End Date *</label><select id="expectedProjectEnd" required data-start-id="projectStart"><option value="">Select start date first</option></select>
+<label>9. Actual Project End Date</label><input id="projectEnd" type="date">
+<label>10. Project Execution</label><select id="projectWipReason"><option value="">Select reason</option><option>Quality Issue</option><option>Material Delay</option><option>Design Change</option><option>Client asking for more time</option><option>Follow-up not done</option><option>Dispute / Serious issue</option><option>NA</option></select>
+<label>Project Execution Reason / Remarks</label><textarea id="projectExecutionRemarks" placeholder="Add reason or remarks about project execution"></textarea><label>11. Approximate Project Value (₹)</label><input id="projectApproxValue" type="number" min="0" step="0.01" placeholder="Enter approximate project value">
+<label>12. Billing Done</label><select id="billingDone"><option value="false">No</option><option value="true">Yes</option></select>
+<label>13. Billing Date</label><input id="billingDate" type="date">
+<label>14. Billing Amount with Tax (₹)</label><input id="billingAmount" type="number" min="0" step="0.01">
+<label>15. Payment Status</label><select id="projectPaymentType"><option value="">Select payment status</option><option value="Full">Full</option><option value="Part">Part</option></select>
+<label>16. Payment Amount (₹)</label><input id="projectPaymentAmount" type="number" min="0" step="0.01">
+<label>17. Payment Date</label><input id="projectPaymentDate" type="date">
+<label>18. Material Dispatch Date</label><input id="materialDispatch" type="date">
+<label>19. Material Delivered Date</label><input id="materialDelivered" type="date">
+<label>20. Billing Delay Reason</label><select id="projectBillingDelayReason"><option value="">Select reason</option><option>Client asking for more time</option><option>Follow-up not done</option><option>Dispute / Serious issue</option><option>NA</option></select>
+<label>21. Payment Delay Reason</label><select id="projectPaymentDelayReason"><option value="">Select reason</option><option>Client asking for more time</option><option>Follow-up not done</option><option>Dispute / Serious issue</option><option>NA</option></select>
+<div class="admin-only-field"><label>22. Execution in Time · Admin only</label><select id="projectExecutionInTime"><option value="">Auto-calculated</option><option value="true">Yes</option><option value="false">No</option></select><label>23. Execution Delay (Days) · Admin only</label><input id="projectExecutionDelayDays" type="number" step="1"><label>Execution Delay Comment</label><textarea id="projectExecutionDelayComment"></textarea></div>
+<div class="admin-only-field"><label>24. Material in Time · Admin only</label><select id="projectMaterialInTime"><option value="">Auto-calculated</option><option value="true">Yes</option><option value="false">No</option></select><label>25. Material Delay (Days) · Admin only</label><input id="projectMaterialDelayDays" type="number" step="1"><label>Material Delay Comment</label><textarea id="projectMaterialDelayComment"></textarea></div>
+<div class="admin-only-field"><label>26. Billing in Time · Admin only</label><select id="projectBillingInTime"><option value="">Auto-calculated</option><option value="true">Yes</option><option value="false">No</option></select><label>27. Billing Delay (Days) · Admin only</label><input id="projectBillingDelayDays" type="number" step="1"><label>Billing Delay Comment</label><textarea id="projectBillingDelayComment"></textarea></div>
+<div class="admin-only-field"><label>28. Payment in Time · Admin only</label><select id="projectPaymentInTime"><option value="">Auto-calculated</option><option value="true">Yes</option><option value="false">No</option></select><label>29. Payment Deficit · Admin only</label><textarea id="projectPaymentDeficit" rows="2" placeholder="Enter payment deficit amount / comment"></textarea><label>30. Payment Delay (Days) · Admin only</label><input id="projectPaymentDelayDays" type="number" step="1"><label>Payment Delay Comment</label><textarea id="projectPaymentDelayComment"></textarea></div>
+<div class="admin-only-field"><label>31. Inactive Project Amount · Admin only</label><select id="inactiveProjectAmount"><option value="false">No</option><option value="true">Yes</option></select></div>
+<div class="admin-only-field"><label>32. Inactive Project Value (₹) · Admin only</label><input id="inactiveProjectValue" type="number" step="0.01"></div>
+<div class="admin-only-field"><label>33. Select CEG Service · Admin only</label><select id="projectServiceDetails"><option value="">Select a CEG service</option><option value="Action Plan — ₹299*">Action Plan — ₹299*</option><option value="Aapka Naksha 2D — ₹999*">Aapka Naksha 2D — ₹999*</option><option value="Site Anusasan Online — ₹1,999*">Site Anusasan Online — ₹1,999*</option><option value="Sales ki Bhasha Online — ₹1,999*">Sales ki Bhasha Online — ₹1,999*</option><option value="Be Prepared Online — ₹1,999*">Be Prepared Online — ₹1,999*</option><option value="KYG — Know Your Ghar — ₹1,999*">KYG — Know Your Ghar — ₹1,999*</option><option value="KYW — Know Your Work — ₹2,999*">KYW — Know Your Work — ₹2,999*</option><option value="ANGAD — Aapka Doot — ₹4,999*">ANGAD — Aapka Doot — ₹4,999*</option><option value="Third Eye Remote PMC — ₹12,000*">Third Eye Remote PMC — ₹12,000*</option><option value="CEGPA — ₹499*">CEGPA — ₹499*</option><option value="ANGAD Follow Up — ₹799*">ANGAD Follow Up — ₹799*</option></select></div>
+<div class="admin-only-field"><label>34. Money Leakage (₹) · Admin only</label><input id="projectMoneyLeakage" type="number" min="0" step="0.01"></div>
+<label>35. Remarks</label><textarea id="projectRemarks" placeholder="Enter project remarks"></textarea></div></div>
+<p class="muted">Saved projects are automatically visible to Admin. No separate submission or resubmission step is required. Client payment entries remain pending Admin verification.</p>
+<button id="saveProject">Save Project</button><button type="button" id="publishClientProjectBtn" class="secondary hidden">Save & Publish Final Project</button><button data-close="projectForm" class="secondary">Cancel</button></div>
+<div id="adminTrackingForm" class="panel hidden">
+<h3>Add Revision (Admin)</h3>
+<label id="trackingProjectLabel">Select Project</label><select id="trackingProject"></select>
+<label>Project Name</label><input id="revProjectName">
+<label>Project Type</label><select id="revProjectType"><option value="">Select project type</option><option>Civil - Footing and Plinth</option><option>Civil - Structure upto Slab</option><option>Civil - Slab</option><option>Civil - Brick work super structure</option><option>Civil - Plastering Tiles</option><option>Civil - Door Window Gril Glass</option><option>Civil - MEP</option><option>Civil - Pain and Finish</option><option>Interior - plywood work</option><option>Interior - lamination</option><option>Interior - hardware fitting</option><option>Materials Supply</option><option>Design Drawing</option><option>Skill Training</option><option>Others</option></select>
+<label>Project Start Date *</label><input id="revProjectStart" type="date" required>
+<label>Expected Project End Date *</label><select id="revExpectedProjectEnd" required><option value="">Select start date first</option></select>
+<label>Actual Project End Date</label><input id="revProjectEnd" type="date" data-date-role="actual">
+<label>Project Hold</label><select id="revProjectHold"><option value="false">No</option><option value="true">Yes</option></select>
+<label>Project Execution</label><select id="revWipReason"><option value="">Select reason</option><option>Quality Issue</option><option>Material Delay</option><option>Design Change</option><option>Client asking for more time</option><option>Follow-up not done</option><option>Dispute / Serious issue</option><option>NA</option></select>
+<label>Project Execution Reason / Remarks</label><textarea id="revProjectExecutionRemarks"></textarea><label>Billing Done</label><select id="revBillingDone"><option value="false">No</option><option value="true">Yes</option></select>
+<label>Billing Date</label><input id="revBillingDate" type="date" data-date-role="billing">
+<label>Billing Amount with Tax (INR)</label><input id="revBillingAmount" type="number" min="0" step="1">
+<label>Material Dispatch Date</label><input id="revMaterialDispatch" type="date" data-date-role="dispatch">
+<label>Material Delivered Date</label><input id="revMaterialDelivered" type="date" data-date-role="delivered">
+<label>Billing Delay Reason</label><select id="revBillingDelayReason"><option value="">Select reason</option><option>Client asking for more time</option><option>Follow-up not done</option><option>Dispute / Serious issue</option></select>
+<label>Client Comments / Remarks</label><textarea id="revClientRemarks"></textarea>
+<p class="muted">Auto-sync: Billing Date = Dispatch Date; Delivered Date = Billing Date + 7 days; Actual End Date follows Delivered Date. You can manually edit Actual End Date when needed.</p>
+
+<label>Execution / WIP Delay Reason</label><select id="editProjectDelayReason"><option value="">Select reason</option><option>Quality Issue</option><option>Material Delay</option><option>Design Change</option><option>Client asking for more time</option><option>Follow-up not done</option><option>Dispute / Serious issue</option><option>NA</option></select>
+<label>Billing Delay Reason</label><select id="editBillingDelayReason"><option value="">Select reason</option><option>Client asking for more time</option><option>Follow-up not done</option><option>Dispute / Serious issue</option></select>
+<label>Payment Delay Reason</label><select id="editPaymentDelayReason"><option value="">Select reason</option><option>Client asking for more time</option><option>Follow-up not done</option><option>Dispute / Serious issue</option></select>
+<label>CEG Service Designed (Admin Only)</label><select id="editCegDesigned"><option value="">Select CEG service</option><option value="Action Plan — ₹299*">Action Plan — Chhota, powerful first step — ₹299*</option><option value="Aapka Naksha 2D — ₹999*">Aapka Naksha 2D — Plot-based 2D layout guidance — ₹999*</option><option value="Site Anusasan Online — ₹1,999*">Site Anusasan Online — Site discipline, work sequence and quality — ₹1,999*</option><option value="Sales ki Bhasha Online — ₹1,999*">Sales ki Bhasha Online — Client communication and sales follow-up — ₹1,999*</option><option value="Be Prepared Online — ₹1,999*">Be Prepared Online — Pre-start checklist — ₹1,999*</option><option value="KYG — Know Your Ghar — ₹1,999*">KYG — Know Your Ghar — Home planning and quality checks — ₹1,999*</option><option value="KYW — Know Your Work — ₹2,999*">KYW — Know Your Work — Work scope and responsibility clarity — ₹2,999*</option><option value="ANGAD — Aapka Doot — ₹4,999*">ANGAD — Aapka Doot — Connect the right people and manage follow-ups — ₹4,999*</option><option value="Third Eye Remote PMC — ₹12,000*">Third Eye Remote PMC — Remote monitoring, reviews and quality checks — ₹12,000*</option><option value="CEGPA — ₹499*">CEGPA — ₹499*</option><option value="ANGAD Follow Up — ₹799*">ANGAD Follow Up — ₹799*</option></select>
+<label>Revision Notes</label><textarea id="revisionNote" rows="3" placeholder="Write what was checked or changed"></textarea>
+<button id="saveAdminTracking">Save Revision</button>
+<button data-close="adminTrackingForm" class="secondary">Cancel</button>
+</div>
+<div id="paymentForm" class="panel hidden">
+<h3>Record Payment</h3>
+<label>Select Project</label><select id="paymentProject"></select>
+<label>Amount (₹)</label><input id="paymentAmount" type="number" min="0.01" step="0.01">
+<label>Payment Date</label><input id="paymentDate" type="date">
+<label>Payment Method</label>
+<select id="paymentMethod">
+<option>Bank Transfer</option><option>UPI</option><option>Cash</option><option>Cheque</option><option>Other</option>
+</select>
+<label>Transaction Reference</label><input id="reference" placeholder="UTR / receipt number">
+<button id="savePayment">Save Payment Record</button>
+<button data-close="paymentForm" class="secondary">Cancel</button>
+</div>
+<div id="adminClientListSection"><h3>Registered Clients</h3><div id="clientList"><p class="muted">No clients registered yet.</p></div></div>
+</section>
+
+
+<div class="records-layout">
+ <aside id="adminClientSidebar" class="client-sidebar hidden"><h4>CLIENTS DATABASE</h4><div id="adminClientNav"></div></aside>
+ <div class="records-main">
+<h3 id="recordsTitle">All Records — Excel View</h3>
+<div class="panel">
+ <div class="filters">
+  <input id="recordSearch" placeholder="Search client / project">
+  <select id="filterCompany"><option value="">All Companies</option></select>
+  <select id="filterClient"><option value="">All Clients</option></select>
+  <select id="filterCategory"><option value="">All Client Types</option></select>
+  <select id="filterProjectType"><option value="">All Project Types</option></select>
+  <select id="filterHold"><option value="">Hold: All</option><option value="true">On Hold</option><option value="false">Not on Hold</option></select>
+ </div>
+ <p class="muted" id="recordCount"></p>
+ <div class="table-wrap"><table id="recordsTable"><thead id="recordsHead"></thead><tbody id="recordsBody"></tbody></table></div>
+</div>
+ </div>
+</div>
+
+<div id="adminProjectLists">
+<h3 id="pendingProjectsHeading">Add Revision — Pending Admin Review</h3><h4>Client Submitted Projects</h4><div id="clientSubmittedRevisionProjects"></div><h4>Admin Created Projects</h4><div id="projects"></div>
+<h3>Final Project</h3><div id="finalProjects"></div>
+</div>
+<div id="adminProjectDetail" class="panel hidden"><div class="row"><h3>Complete Submitted Project</h3><button type="button" id="closeAdminProjectDetail" class="secondary">Close</button></div><div id="adminProjectDetailContent"></div></div>
+<div id="clientProjectTabs" class="client-project-tabs hidden">
+ <div class="client-tabbar">
+  <button type="button" class="client-tab active" data-client-tab="resubmitProjectTab">Add Project</button>
+  <button type="button" id="finalProjectTabBtn" class="client-tab hidden" data-client-tab="finalProjectTab">Final Project</button>
+ </div>
+ <section id="resubmitProjectTab" class="client-project-tab"><h3>Add Project</h3><p class="muted">Projects created by Admin appear here. Complete the remaining details to submit them for Admin review.</p><div id="clientResubmitProjects"></div></section>
+ <section id="finalProjectTab" class="client-project-tab hidden"><h3>Final Project</h3><div id="clientFinalProjects"></div></section>
+</div>
+<section id="paymentHistorySection"><h3>Payment History</h3><div id="history"></div></section>
+<p id="clientHelp" class="notice hidden">Your account is not yet linked to a client record. Contact your CEG administrator.</p>
+<p class="notice">A payment entry is not proof of bank settlement. Verify each transaction independently before marking it verified.</p>
+</section>
+</main>
+<footer class="cc-footer">
+<strong>CEG TOOL ERP SYSTEM</strong>
+<p>25 Years of Experience | ERP-Based Construction Management</p>
+<nav aria-label="Confident Closer contact links">
+<a href="https://wa.me/917894531187" target="_blank" rel="noopener">WhatsApp</a>
+<a href="mailto:confidentc@proton.me">confidentc@proton.me</a>
+<a href="mailto:Info.remotrpmc@gmail.com">Info.remotrpmc@gmail.com</a>
+<a href="https://ccpmcbbsr.blogspot.com" target="_blank" rel="noopener">Website</a>
+<a href="https://www.instagram.com/info.remotepmc?jplx=MWN0bHpwa251cnBsZw==" target="_blank" rel="noopener">Instagram</a>
+<a href="https://youtube.com/@gharnirmann?si=tboQalG5eQY1qFC8" target="_blank" rel="noopener">YouTube</a>
+</nav>
+<p>© CEG TOOL ERP SYSTEM</p>
+</footer>
+
+
+<script>
+const SUPABASE_URL="https://wcsnpazppvuwyzohxxpx.supabase.co";
+const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Indj c25wYXpwcHZ1d3l6b2h4eHB4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUzOTc2MDgsImV4cCI6MjExMDk3MzYwOH0.kuS5I3OsPdkX9QsjznWVzaXnAiSZdmau8NmXN4tUpdI".replace(" ","");
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+let user=null,profile=null,clients=[],projects=[],payments=[],companies=[],adminTracking=[],adminMetrics=[],projectRevisions=[],activeCompanyId="",adminClientEditProjectId=null,adminEditingClientProjectId=null,clientCompletingProjectId=null;
+let adminProjectFormOriginalParent=null;
+const isAdmin=()=>profile?.role==="admin";
+const money=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function hideForms(){["clientForm","projectForm","adminTrackingForm","paymentForm"].forEach(id=>$(id).classList.add("hidden"))}
+
+let loginMode="password";
+function normalizedPhone(value){
+ const digits=value.replace(/\D/g,"");
+ return digits.length===10?"+91"+digits:value.startsWith("+")?"+"+digits:digits?"+"+digits:"";
+}
+function setLoginMode(mode){
+ loginMode=mode;
+ const otp=mode==="whatsapp";
+ $("passwordLoginFields").classList.toggle("hidden",otp);
+ $("otpLoginFields").classList.toggle("hidden",!otp);
+ $("loginBtn").classList.toggle("hidden",otp);
+ $("sendWhatsAppOtpBtn").classList.toggle("hidden",!otp);
+ $("signupBtn").classList.toggle("hidden",otp);
+ $("fullNameLabel").classList.toggle("hidden",otp);
+ $("fullName").classList.toggle("hidden",otp);
+ $("passwordModeBtn").classList.toggle("secondary",otp);
+ $("whatsappModeBtn").classList.toggle("secondary",!otp);
+ $("message").textContent=otp?"Enter your registered mobile number to receive a WhatsApp code.":"";
+}
+async function login(){
+ $("message").textContent="Signing in...";
+ const loginId=$("email").value.trim();
+ const digits=loginId.replace(/\D/g,"");
+ const credentials=loginId.includes("@")?{email:loginId,password:$("password").value}:{phone:digits.length===10?"+91"+digits:normalizedPhone(loginId),password:$("password").value};
+ try{
+  const {error}=await db.auth.signInWithPassword(credentials);
+  if(error){$("message").textContent=error.message;return}
+  $("message").textContent="Login successful. Opening your workspace...";
+  await start();
+ }catch(error){$("message").textContent="Login could not complete: "+(error?.message||"Please try again.");}
+}
+async function sendWhatsAppOtp(){
+ const loginId=$("email").value.trim();
+ const phone=normalizedPhone(loginId);
+ if(loginId.includes("@")||phone.replace(/\D/g,"").length<10){$("message").textContent="Enter a valid mobile number with country code.";return}
+ $("message").textContent="Requesting WhatsApp OTP...";
+ const {error}=await db.auth.signInWithOtp({phone,options:{channel:"whatsapp",shouldCreateUser:false}});
+ $("message").textContent=error?error.message:"OTP request sent. Check WhatsApp and enter the 6-digit code.";
+}
+async function verifyWhatsAppOtp(){
+ const phone=normalizedPhone($("email").value.trim());
+ const token=$("phoneOtp").value.trim();
+ if(token.length!==6){$("message").textContent="Enter the 6-digit OTP.";return}
+ $("message").textContent="Verifying OTP...";
+ try{
+  const {error}=await db.auth.verifyOtp({phone,token,type:"sms"});
+  if(error){$("message").textContent=error.message;return}
+  $("message").textContent="OTP verified. Opening your workspace...";
+  await start();
+ }catch(error){$("message").textContent="OTP login could not complete: "+(error?.message||"Please try again.");}
+}
+async function signup(){
+ const loginId=$("email").value.trim(),password=$("password").value;
+ if(!loginId||password.length<6){$("message").textContent="Enter email or mobile number and a password of at least 6 characters.";return}
+ const digits=loginId.replace(/\D/g,"");
+ const identity=loginId.includes("@")?{email:loginId}:{phone:digits.length===10?"+91"+digits:loginId};
+ const {data,error}=await db.auth.signUp({...identity,password,options:{data:{full_name:$("fullName").value.trim()}}});
+ $("message").textContent=error?error.message:(data.session?"Account created.":"Account created. Check your email for confirmation, then log in.");
+}
+async function logout(){await db.auth.signOut();location.reload()}
+
+let startPromise=null;
+function start(){
+ if(startPromise)return startPromise;
+ startPromise=(async()=>{
+ const {data:{user:u}}=await db.auth.getUser();
+ if(!u)return;
+ user=u;
+ const {data,error}=await db.from("profiles").select("id,full_name,role").eq("id",u.id).single();
+ if(error){$("message").textContent="Profile error: "+error.message;return}
+ profile=data;
+ $("auth").classList.add("hidden");
+ $("app").classList.remove("hidden");
+ $("welcome").textContent=isAdmin()?"Welcome Admin":"Welcome Client";
+ $("roleText").textContent=isAdmin()?"Account role: "+profile.role.replaceAll("_"," "):"";
+ document.body.classList.toggle("client-view",!isAdmin());
+  document.body.classList.toggle("admin-view",isAdmin());
+ $("dashboardTitle").textContent=isAdmin()?"Admin Control Centre":"My Project Portal";
+ $("dashboardDescription").textContent=isAdmin()?"Manage entries, revisions, final approvals and payments.":"Create projects, follow revisions and view final approvals."; 
+ $("rolePill").textContent=isAdmin()?"ADMIN · FULL CONTROL":"";
+ $("headerSubtitle").textContent=isAdmin()?"Admin workspace · Project and payment control":"Client portal · Your projects and payment updates";
+ await load();
+ if(isAdmin()){
+  $("adminClientWorkspace").classList.remove("hidden");
+  $("adminProjectFormHost").appendChild($("projectForm"));
+  renderAdminClientSubmissions();
+ }else{
+  $("adminClientWorkspace").classList.add("hidden");
+  $("staff").appendChild($("projectForm"));
+  $("projectForm").classList.add("hidden");
+ }
+ $("staff").classList.remove("hidden");
+ })().catch(error=>{
+  $("message").textContent="Login succeeded, but the workspace could not load: "+(error?.message||"Unknown error");
+  console.error("CEG workspace startup failed:",error);
+  return false;
+ }).finally(()=>{startPromise=null;});
+ return startPromise;
+}
+
+async function load(){
+ const [c,p]=await Promise.all([
+  db.from("clients").select("id,client_name,email,phone,user_id,company_id,client_category"),
+  db.from("projects").select("*")
+ ]);
+ if(c.error||p.error){
+  const message=c.error?.message||p.error?.message||"Unknown database error";
+  $("message").textContent="Client/project data could not load: "+message;
+  console.error("CEG core project load failed:",c.error,p.error);
+  return false;
+ }
+ clients=c.data||[];
+ projects=(p.data||[]).filter(x=>!x.deleted_at);
+ if(!isAdmin()){
+  const ownClients=clients.filter(x=>x.user_id===user.id);
+  const ownClientIds=ownClients.map(x=>x.id);
+  clients=ownClients;
+  projects=projects.filter(x=>ownClientIds.includes(x.client_id));
+  $("clientHelp").classList.toggle("hidden",clients.length>0);
+ }
+ const [pa,co,at,pr,am]=await Promise.all([
+  db.from("payments").select("id,project_id,amount,payment_date,payment_mode,payment_type,reference_number,status").order("payment_date",{ascending:false}),
+  db.from("companies").select("id,company_name").order("company_name"),
+  db.from("project_admin_tracking").select("*"),
+  db.from("project_revisions").select("id,project_id,revision_no,revision_type,revision_note,created_at,created_by").order("revision_no",{ascending:true}),
+  db.from("project_admin_metrics").select("*")
+ ]);
+ payments=pa.data||[];
+ companies=co.data||[];
+ adminTracking=at.data||[];
+ projectRevisions=pr.data||[];
+ adminMetrics=am.data||[];
+ for(const [label,result] of [["payments",pa],["companies",co],["admin tracking",at],["project revisions",pr],["admin metrics",am]]){
+  if(result.error)console.warn("Optional CEG data unavailable ("+label+"):",result.error.message);
+ }
+ if(!isAdmin())payments=payments.filter(x=>projects.some(p=>p.id===x.project_id));
+ render();
+ if(isAdmin()){renderAdminClientSubmissions();renderAdminProjectSummary();renderAdminPublishQueue();renderAdminReportStats();}
+ return true;
+}
+function paid(id){return payments.filter(p=>p.project_id===id&&p.status==="verified").reduce((s,p)=>s+Number(p.amount),0)}
+function fullCollectionDate(project){
+ const target=Number(project.billing_amount_with_tax||project.project_value||0);
+ if(!target)return project.payment_received_full_date||null;
+ const entries=payments.filter(x=>x.project_id===project.id&&x.status==="verified").slice().sort((a,b)=>String(a.payment_date).localeCompare(String(b.payment_date)));
+ let sum=0;for(const item of entries){sum+=Number(item.amount||0);if(sum>=target)return item.payment_date}
+ return project.payment_received_full_date||null;
+}
+function dateDays(from,to){
+ if(!from||!to)return null;
+ const a=Date.parse(String(from).slice(0,10)+"T00:00:00Z"),b=Date.parse(String(to).slice(0,10)+"T00:00:00Z");
+ return Number.isFinite(a)&&Number.isFinite(b)?Math.max(0,Math.floor((b-a)/86400000)):null;
+}
+const EXPECTED_OFFSETS=[2,15,45,90,200,400];
+function addDaysISO(start,days){if(!start)return "";const d=new Date(start+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10)}
+function durationBetween(start,end){if(!start||!end)return 0;return Math.round((Date.parse(end+"T00:00:00Z")-Date.parse(start+"T00:00:00Z"))/86400000)}
+function displayDate(iso){if(!iso)return "";const d=new Date(iso+"T00:00:00Z");return d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric",timeZone:"UTC"});}
+function expectedDateOptions(start,selected=""){if(!start)return '<option value="">Select start date first</option>';return '<option value="">Select expected end date</option>'+EXPECTED_OFFSETS.map(days=>{const date=addDaysISO(start,days);const parts=date.split("-");const label=parts[2]+"-"+parts[1]+"-"+parts[0];return '<option value="'+date+'" '+(selected===date?'selected':'')+'>'+label+'</option>'}).join("")}
+function refreshExpectedDate(startId,endId,selected=null){const end=$(endId);if(!end)return;const keep=selected===null?end.value:selected;end.innerHTML=expectedDateOptions($(startId).value,keep);if(keep&&![...end.options].some(o=>o.value===keep)){const option=document.createElement("option");option.value=keep;option.textContent=displayDate(keep)||keep;option.selected=true;end.appendChild(option);}}
+function calculateExpectedEnd(startId,endId){refreshExpectedDate(startId,endId);}
+function addCalendarDays(iso,days){
+ if(!iso)return "";
+ const d=new Date(iso+"T12:00:00");d.setDate(d.getDate()+days);
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function syncMaterialDateChain(sourceId,suffix=""){
+ const prefix=sourceId.startsWith("ce_")?"ce_":sourceId.startsWith("rev")?"rev":"";
+ const ids=prefix==="ce_"
+  ?{dispatch:"ce_dispatch",billing:"ce_billdate",delivered:"ce_delivered",actual:"ce_actual"}
+  :prefix==="rev"
+  ?{dispatch:"revMaterialDispatch",billing:"revBillingDate",delivered:"revMaterialDelivered",actual:"revProjectEnd"}
+  :{dispatch:"materialDispatch",billing:"billingDate",delivered:"materialDelivered",actual:"projectEnd"};
+ const dispatch=$(ids.dispatch+suffix),billing=$(ids.billing+suffix),delivered=$(ids.delivered+suffix),actual=$(ids.actual+suffix);
+ if(!dispatch||!billing||!delivered||!actual)return;
+ const role=dispatch.id===sourceId?"dispatch":billing.id===sourceId?"billing":delivered.id===sourceId?"delivered":"actual";
+ if(role==="dispatch"){billing.value=dispatch.value;delivered.value=addCalendarDays(dispatch.value,7);actual.value=delivered.value;}
+ else if(role==="billing"){dispatch.value=billing.value;delivered.value=addCalendarDays(billing.value,7);actual.value=delivered.value;}
+ else if(role==="delivered"){actual.value=delivered.value;}
+}
+
+function signedDateDays(from,to){if(!from||!to)return null;const a=Date.parse(String(from).slice(0,10)+"T00:00:00Z"),b=Date.parse(String(to).slice(0,10)+"T00:00:00Z");return Number.isFinite(a)&&Number.isFinite(b)?Math.round((b-a)/86400000):null}
+function buildProjectAdminMetrics(projectId){
+ const metricFlag=id=>$(id).value===""?null:$(id).value==="true";
+ const metricDays=id=>$(id).value===""?null:Number($(id).value);
+ const inactive=$("inactiveProjectAmount").value==="true",projectValue=$("projectApproxValue").value===""?null:Number($("projectApproxValue").value);
+ return {project_id:projectId,execution_in_time:metricFlag("projectExecutionInTime"),execution_delay_days:metricDays("projectExecutionDelayDays"),execution_delay_comment:$("projectExecutionDelayComment").value.trim()||null,material_in_time:metricFlag("projectMaterialInTime"),material_delay_days:metricDays("projectMaterialDelayDays"),material_delay_comment:$("projectMaterialDelayComment").value.trim()||null,billing_in_time:metricFlag("projectBillingInTime"),billing_delay_days:metricDays("projectBillingDelayDays"),billing_delay_comment:$("projectBillingDelayComment").value.trim()||null,payment_in_time:metricFlag("projectPaymentInTime"),payment_delay_days:metricDays("projectPaymentDelayDays"),payment_delay_comment:$("projectPaymentDelayComment").value.trim()||null,payment_deficit:$("projectPaymentDeficit").value.trim()||null,inactive_project_amount:inactive,inactive_project_value:$("inactiveProjectValue").value===""?(inactive?projectValue:null):Number($("inactiveProjectValue").value),ceg_service_designed:$("projectServiceDetails").value||null,money_leakage:$("projectMoneyLeakage").value===""?null:Number($("projectMoneyLeakage").value)};
+}
+function setProjectAdminMetricFields(t){
+ $("projectExecutionInTime").value=t.execution_in_time===null||t.execution_in_time===undefined?"":String(t.execution_in_time);
+ $("projectExecutionDelayDays").value=t.execution_delay_days??"";
+ $("projectExecutionDelayComment").value=t.execution_delay_comment||"";
+ $("projectMaterialInTime").value=t.material_in_time===null||t.material_in_time===undefined?"":String(t.material_in_time);
+ $("projectMaterialDelayDays").value=t.material_delay_days??"";
+ $("projectMaterialDelayComment").value=t.material_delay_comment||"";
+ $("projectBillingInTime").value=t.billing_in_time===null||t.billing_in_time===undefined?"":String(t.billing_in_time);
+ $("projectBillingDelayDays").value=t.billing_delay_days??"";
+ $("projectBillingDelayComment").value=t.billing_delay_comment||"";
+ $("projectPaymentInTime").value=t.payment_in_time===null||t.payment_in_time===undefined?"":String(t.payment_in_time);
+ $("projectPaymentDelayDays").value=t.payment_delay_days??"";
+ $("projectPaymentDelayComment").value=t.payment_delay_comment||"";
+  $("projectPaymentDeficit").value=t.payment_deficit||"";
+ $("inactiveProjectAmount").value=String(!!t.inactive_project_amount);
+ $("inactiveProjectValue").value=t.inactive_project_value??"";
+ $("projectServiceDetails").value=t.ceg_service_designed||"";
+ $("projectMoneyLeakage").value=t.money_leakage??"";
+}
+function refreshProjectAdminMetricPreview(){
+ const expected=$("expectedProjectEnd").value,actual=$("projectEnd").value,dispatch=$("materialDispatch").value,delivered=$("materialDelivered").value,bill=$("billingDate").value,payment=$("projectPaymentDate").value;
+ const set=(prefix,from,to)=>{const d=signedDateDays(from,to);$(prefix+"InTime").value=d===null?"":String(d<=0);$(prefix+"DelayDays").value=d===null?"":Math.max(0,d);};
+ set("projectExecution",expected,actual);set("projectMaterial",dispatch,delivered);set("projectBilling",actual,bill);set("projectPayment",bill,payment);
+ const value=$("projectApproxValue").value;$("inactiveProjectValue").value=$("inactiveProjectAmount").value==="true"&&value!==""?value:"";
+}
+function delayInfo(project){
+ const today=new Date().toISOString().slice(0,10);
+ const actualEnd=project.actual_project_end_date||project.project_end_date||null;
+ const expectedEnd=project.expected_project_end_date||null;
+ const billDate=project.billing_done?(project.billing_date||null):null;
+ const fullDate=fullCollectionDate(project);
+ const paymentTarget=Number(project.billing_amount_with_tax||project.project_value||0);
+ const verified=paid(project.id);
+ // Show only open client actions: WIP past expected date, completed work not yet billed, or billed work not fully paid.
+ const executionDays=!actualEnd&&expectedEnd?dateDays(expectedEnd,today):null;
+ const billingDays=actualEnd&&!billDate?dateDays(actualEnd,today):null;
+ const paymentDays=billDate&&paymentTarget>0&&verified<paymentTarget?dateDays(billDate,today):null;
+ const status=(days,attentionFrom,criticalFrom)=>days===null||days<attentionFrom?"neutral":days>=criticalFrom?"red":"yellow";
+ return {
+  execution:{days:executionDays,status:status(executionDays,1,16)},
+  billing:{days:billingDays,status:status(billingDays,1,3)},
+  payment:{days:paymentDays,status:status(paymentDays,1,8)}
+ };
+}
+
+
+function renderAdminClientSubmissions(){
+ if(!isAdmin())return;
+ const submitted=projects.filter(p=>{
+  const client=clients.find(c=>c.id===p.client_id);
+  return !!client?.user_id&&p.created_by===client.user_id&&!p.deleted_at;
+ }).sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||"")));
+ $("adminSubmissionList").innerHTML=submitted.length?submitted.map(p=>{
+  const client=clients.find(c=>c.id===p.client_id)||{};
+  const company=companies.find(c=>c.id===client.company_id)?.company_name||"";
+  const stage=p.workflow_stage==="final"?"Final Project":"Ready for Admin Review";
+  return '<article class="project admin-submission-card"><div class="row"><b>'+esc(p.project_code||p.id)+'</b><span class="status '+(p.workflow_stage==="final"?"green":"yellow")+'">'+esc(stage)+'</span></div><p><b>Client:</b> '+esc(client.client_name||"—")+(company?' · '+esc(company):'')+'</p><p><b>Project:</b> '+esc(p.project_name||"—")+' · '+esc(p.project_type||"Type not selected")+'</p><p><b>Project ID:</b> '+esc(p.id)+'</p><button type="button" data-open-client-submission="'+esc(p.id)+'">Open Filled Project</button></article>';
+ }).join(""):'<div class="notice">No client-submitted projects found.</div>';
+}
+function projectSummaryHeaderHtml(includeEdit=false){
+ const headers=reportMasterRows([])[0];
+ return '<tr>'+headers.map(h=>{const match=h.match(/^(\d+)\.\s*(.*)$/);return '<th scope="col"><span class="summary-col-number">'+(match?match[1].padStart(2,'0'):'')+'</span><span class="summary-col-name">'+esc(match?match[2]:h)+'</span></th>';}).join('')+'<th scope="col"><span class="summary-col-name">'+(includeEdit?'Actions':'Delete')+'</span></th></tr>';
+}
+function projectSummaryDataRow(p,serialNo=1){const row=reportMasterRows([p])[1]||Array(37).fill("");row[0]=serialNo;return row;}
+function projectSummaryCellsHtml(p,serialNo=1){return projectSummaryDataRow(p,serialNo).map((v,i)=>i===36?'<td><div class="summary-remarks" title="'+esc(v==null?"":v)+'">'+esc(v==null||v===""?"—":v)+'</div></td>':'<td>'+esc(v==null||v===""?"—":v)+'</td>').join("");}
+function renderAdminProjectSummary(){
+ if(!isAdmin())return;
+ const body=$("adminProjectSummaryRows"),head=$("adminProjectSummaryHead");if(!body||!head)return;
+ head.innerHTML=projectSummaryHeaderHtml(false);
+ const rows=finalReportProjects();
+ if(!rows.length){body.innerHTML='<tr><td colspan="38" class="muted">No final-published projects available.</td></tr>';return;}
+ body.innerHTML=rows.map((p,i)=>'<tr>'+projectSummaryCellsHtml(p,i+1)+'<td><button type="button" class="summary-delete-button" data-delete-client-project="'+esc(p.id)+'">Delete</button></td></tr>').join("");
+}
+function renderAdminRevisionList(){
+ if(!isAdmin())return;
+ const body=$("adminRevisionRows");if(!body)return;
+ const rows=finalReportProjects();
+ if(!rows.length){body.innerHTML='<tr><td colspan="6" class="muted">No published projects available.</td></tr>';return;}
+ body.innerHTML=rows.map((p,i)=>{
+  const c=clients.find(x=>x.id===p.client_id)||{};
+  return '<tr><td>'+String(i+1)+'</td><td>'+esc(p.project_code||"—")+'</td><td>'+esc(c.client_name||"—")+'</td><td>'+esc(p.project_name||"—")+'</td><td>'+esc(String(p.revision_no||1))+'</td><td><button type="button" class="summary-edit-button" data-edit-admin-revision="'+esc(p.id)+'">Edit & Republish</button></td></tr>';
+ }).join("");
+}
+function closeAdminProjectEditor(){
+ adminEditingClientProjectId=null;
+ $("projectForm").classList.add("hidden");
+ if(adminProjectFormOriginalParent){adminProjectFormOriginalParent.appendChild($("projectForm"));adminProjectFormOriginalParent=null;}
+ $("projectForm").querySelector("h3").textContent="Add Project";
+ resetClientProjectForm();
+ $("saveProject").textContent=clientCompletingProjectId?"Submit Completed Project":"Save Project";$("saveProject").classList.remove("hidden");
+ $("projectCodePreview").classList.add("hidden");$("projectCodePreview").dataset.projectCode="";$("projectCodeInput").value="";$("projectCodeInput").readOnly=true;$("overrideProjectCodeBtn").classList.add("hidden");$("overrideProjectCodeBtn").textContent="Edit ID";$("projectCodeOverrideNote").classList.add("hidden");$("generateProjectCodeBtn").disabled=false;$("generateProjectCodeBtn").textContent="Regenerate Project ID";
+ $("projectClientAdminOnly").classList.remove("hidden");
+ $("publishClientProjectBtn").classList.add("hidden");
+ $("adminSubmissionList").classList.remove("hidden");
+}
+function openClientSubmittedProject(projectId){
+ if(!isAdmin()){alert("Only Admin can edit projects.");return}
+ const p=projects.find(x=>x.id===projectId);
+ if(!p){alert("Project could not be found. Refresh and try again.");return}
+ const c=clients.find(x=>x.id===p.client_id)||{};
+ adminEditingClientProjectId=projectId;
+ const latestPayments=payments.filter(x=>x.project_id===projectId).slice().sort((a,b)=>String(a.payment_date||"").localeCompare(String(b.payment_date||"")));
+ const latest=latestPayments.length?latestPayments[latestPayments.length-1]:null;
+ $("projectForm").querySelector("h3").textContent="Edit Project · "+(p.project_code||"");
+ $("saveProject").textContent="Save Project Changes";$("saveProject").classList.add("hidden");
+ $("publishClientProjectBtn").classList.remove("hidden");$("publishClientProjectBtn").textContent=p.workflow_stage==="final"?"Save & Republish Updated Report":"Save & Publish Final Project";
+ const editorTitle=$("projectForm").querySelector("h3");if(editorTitle)editorTitle.after($("publishClientProjectBtn"));
+ $("projectClientAdminOnly").classList.remove("hidden");
+ $("projectClient").value=p.client_id||"";
+ $("projectCegDate").value=p.ceg_date|| (p.created_at?String(p.created_at).slice(0,10):"");
+ $("projectLocation").value=p.project_location||"";
+ $("projectExecutionStage").value=p.execution_stage||"";
+  $("executionStageRemarks").value=p.execution_stage_remarks||"";
+ $("projectApproxValue").value=p.project_value??"";
+ $("generateProjectCodeBtn").disabled=true;$("generateProjectCodeBtn").textContent="Project ID Fixed";$("projectCodeInput").value=p.project_code||"";$("projectCodeInput").readOnly=true;$("overrideProjectCodeBtn").classList.toggle("hidden",!isAdmin());$("overrideProjectCodeBtn").textContent="Edit ID";$("projectCodeOverrideNote").classList.add("hidden");
+ $("projectName").value=p.project_name||"";
+ $("projectLocation").value=p.project_location||"";
+ $("projectExecutionStage").value=p.execution_stage||"";
+  $("executionStageRemarks").value=p.execution_stage_remarks||"";
+ $("projectApproxValue").value=p.project_value??"";
+ $("projectType").value=p.project_type||"";if(p.project_type&&$("projectType").value!==p.project_type){const savedType=document.createElement("option");savedType.value=p.project_type;savedType.textContent=p.project_type;$("projectType").appendChild(savedType);$("projectType").value=p.project_type;}
+ $("projectStart").value=p.project_start_date||"";
+ refreshExpectedDate("projectStart","expectedProjectEnd",p.expected_project_end_date||"");
+ $("projectEnd").value=p.actual_project_end_date||p.project_end_date||"";
+ if($("projectHold"))$("projectHold").value=String(!!p.project_hold);
+ $("projectWipReason").value=p.wip_delay_reason||"";
+  $("projectExecutionRemarks").value=p.project_execution_remarks||"";
+ $("billingDone").value=String(!!p.billing_done);
+ $("billingDate").value=p.billing_date||"";
+ $("billingAmount").value=p.billing_amount_with_tax??"";
+ $("materialDispatch").value=p.material_dispatch_date||"";
+ $("materialDelivered").value=p.material_delivered_date||"";
+ $("projectPaymentType").value=latest?.payment_type||"";
+ $("projectPaymentAmount").value=latest?.amount??"";
+ $("projectPaymentDate").value=latest?.payment_date||"";
+ setProjectAdminMetricFields(adminMetrics.find(x=>x.project_id===projectId)||{});
+ refreshProjectAdminMetricPreview();
+ $("projectBillingDelayReason").value=p.billing_delay_reason||"";
+ $("projectPaymentDelayReason").value=p.payment_delay_reason||"";
+ $("projectRemarks").value=p.client_remarks||"";
+ const savedMetrics=adminMetrics.find(x=>x.project_id===projectId)||{};setProjectAdminMetricFields(savedMetrics);
+ setProjectCode(p.project_code||"");
+
+ $("adminSubmissionList").classList.add("hidden");
+ $("projectForm").classList.remove("hidden");
+ $("projectForm").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function saveClientSubmittedProject(publishAfterSave=false){
+ const projectId=adminEditingClientProjectId;
+ const original=projects.find(p=>p.id===projectId);
+ if(!original){alert("Project not found. Refresh and try again.");return}
+ const name=$("projectName").value.trim(),billing=$("billingAmount").value;
+ if(!$("projectClient").value||!clients.some(c=>c.id===$("projectClient").value)||!name||!$("projectType").value||!$("projectStart").value||!$("expectedProjectEnd").value){alert("Select a Client and complete Project Name, Project Type, Project Start Date and Expected Project End Date.");return}
+ const payType=$("projectPaymentType").value,payAmount=$("projectPaymentAmount").value,payDate=$("projectPaymentDate").value;
+ const hasPayment=!!(payType||payAmount||payDate);
+ if(hasPayment&&(!payType||!payAmount||Number(payAmount)<=0||!payDate)){alert("For a payment entry, select Full or Part and enter the payment amount and payment date.");return}
+ const dispatchDate=$("materialDispatch").value||null,deliveredDate=$("materialDelivered").value||null;
+ const changes={
+  client_id:$("projectClient").value||original.client_id,
+  project_name:name,ceg_date:$("projectCegDate").value||null,project_location:$("projectLocation").value.trim()||null,execution_stage:$("projectExecutionStage").value||null,execution_stage_remarks:$("executionStageRemarks").value.trim()||null,project_execution_remarks:$("projectExecutionRemarks").value.trim()||null,client_remarks:$("projectRemarks").value.trim()||null,
+  project_value:$("projectApproxValue").value===""?null:Number($("projectApproxValue").value),billing_amount_with_tax:billing===""?null:Number(billing),
+  billing_done:$("billingDone").value==="true",billing_date:$("billingDate").value||null,
+  project_type:$("projectType").value,project_start_date:$("projectStart").value,
+  expected_duration_days:durationBetween($("projectStart").value,$("expectedProjectEnd").value),
+  expected_project_end_date:$("expectedProjectEnd").value,
+  actual_project_end_date:$("projectEnd").value||null,
+  project_end_date:$("projectEnd").value||null,
+  project_hold:$("projectHold")?$("projectHold").value==="true":!!original.project_hold,
+  wip_delay_reason:$("projectWipReason").value||null,
+  billing_delay_reason:$("projectBillingDelayReason").value||null,
+  payment_delay_reason:$("projectPaymentDelayReason").value||null,
+  material_dispatch_date:dispatchDate,material_delivered_date:deliveredDate
+ };
+ const {data:updated,error}=await db.from("projects").update(changes).eq("id",projectId).select("*").single();
+ if(error||!updated){alert("Project could not be updated: "+(error?.message||"No updated record returned."));return}
+ const {error:metricError}=await db.from("project_admin_metrics").upsert(buildProjectAdminMetrics(projectId));if(metricError){alert("Project saved, but Admin-only fields could not be saved: "+metricError.message);return}
+ if(hasPayment){
+  const linked=payments.filter(x=>x.project_id===projectId).slice().sort((a,b)=>String(a.payment_date||"").localeCompare(String(b.payment_date||"")));
+  const latest=linked.length?linked[linked.length-1]:null;
+  if(latest){
+   const {error:paymentError}=await db.from("payments").update({payment_type:payType,amount:Number(payAmount),payment_date:payDate}).eq("id",latest.id);
+   if(paymentError){alert("Project details saved, but payment update failed: "+paymentError.message);return}
+  }else{
+   const {error:paymentError}=await db.from("payments").insert({project_id:projectId,payment_type:payType,amount:Number(payAmount),payment_date:payDate,status:"verified",recorded_by:user.id,verified_by:user.id,notes:"Entered by Admin while reviewing client-submitted project"});
+   if(paymentError){alert("Project details saved, but payment entry failed: "+paymentError.message);return}
+  }
+ }
+ closeAdminProjectEditor();
+ if(!publishAfterSave)alert("Project updated. Project ID remains "+(updated.project_code||projectId)+".");
+ const refreshed=await load();
+ if(refreshed===false){if(publishAfterSave)alert("Project details were saved, but the portal could not refresh before publishing. Refresh Admin and publish the same Project ID.");return;}
+ if(publishAfterSave)await finalizeProject(projectId,true);
+}
+
+function renderAdminClientSidebar(){
+ const side=$("adminClientSidebar");
+ if(profile.role!=="admin"){side.classList.add("hidden");return;}
+ side.classList.remove("hidden");
+ const items=[{id:"",name:"All Clients"}].concat(companies.map(c=>({id:c.id,name:c.company_name})));
+ $("adminClientNav").innerHTML=items.map(c=>'<button class="client-nav '+(activeCompanyId===c.id?'active':'')+'" data-client-company="'+esc(c.id)+'">'+esc(c.name)+'</button>').join("");
+ $("recordsTitle").textContent=activeCompanyId?(companies.find(c=>c.id===activeCompanyId)?.company_name||"Company Records")+" — Records":"All Clients — Records";
+}
+function renderRecords(){
+ const admin=profile.role==="admin";
+ const headers=["Project ID","Workflow Stage","Revision No.","Client Name","Client Type","Company","Project Name","Project Type","Project Start Date","Expected End Date","Actual End Date","Project Hold","WIP Delay Reason","Billing Done","Billing Date","Billing Amount","Material Dispatch Date","Material Delivered Date","Execution Delay Days","Execution Delay Reason","Billing Delay Days","Billing Delay Reason","Payment Delay Days","Payment Delay Reason","Total Verified","Outstanding"];
+ if(admin)headers.push("CEG Service Designed");
+ $("recordsHead").innerHTML="<tr>"+headers.map(h=>"<th>"+h+"</th>").join("")+"</tr>";
+ const companyById=id=>companies.find(x=>x.id===id)?.company_name||"—";
+ const q=$("recordSearch").value.trim().toLowerCase(),fc=$("filterCompany").value,fl=$("filterClient").value,fg=$("filterCategory").value,ft=$("filterProjectType").value,fh=$("filterHold").value;
+ const rows=projects.filter(p=>{
+  const cl=clients.find(x=>x.id===p.client_id)||{},co=companyById(cl.company_id);
+  const search=[cl.client_name,cl.email,p.project_name,p.project_type,co].join(" ").toLowerCase();
+  return (!q||search.includes(q))&&(!activeCompanyId||cl.company_id===activeCompanyId)&&(!fc||cl.company_id===fc)&&(!fl||p.client_id===fl)&&(!fg||(cl.client_category||"")===fg)&&(!ft||(p.project_type||"")===ft)&&(!fh||String(!!p.project_hold)===fh);
+ });
+ $("recordCount").textContent=rows.length+" records shown";
+ $("recordsBody").innerHTML=rows.map(p=>{
+  const cl=clients.find(x=>x.id===p.client_id)||{},v=Number(p.billing_amount_with_tax??p.project_value??0),got=paid(p.id),t=adminTracking.find(x=>x.project_id===p.id)||{};
+  const d=delayInfo(p);
+  const cells=[p.project_code||"—",p.workflow_stage==="final"?"Final Project":"Add Revision",p.revision_no||1,cl.client_name||"—",cl.client_category||"—",companyById(cl.company_id),p.project_name||"—",p.project_type||"—",p.project_start_date||"—",p.expected_project_end_date||"—",p.actual_project_end_date||p.project_end_date||"—",p.project_hold?"Yes":"No",p.wip_delay_reason||"—",p.billing_done?"Yes":"No",p.billing_date||"—",v?money(v):"—",p.material_dispatch_date||"—",p.material_delivered_date||"—",p.material_collection_date||"—",d.execution.days??"—",t.project_delay_reason||p.wip_delay_reason||"—",d.billing.days??"—",t.billing_delay_reason||p.billing_delay_reason||"—",d.payment.days??"—",t.payment_delay_reason||p.payment_delay_reason||"—",money(got),money(v-got)];
+  if(admin)cells.push((adminMetrics.find(x=>x.project_id===p.id)||{}).ceg_service_designed||"—");
+  return "<tr>"+cells.map(x=>"<td>"+esc(x)+"</td>").join("")+"</tr>";
+ }).join("")||'<tr><td colspan="'+headers.length+'">No matching records</td></tr>';
+}
+function setupRecordFilters(){
+ const fill=(id,items,placeholder)=>{const el=$(id),old=el.value;el.innerHTML='<option value="">'+placeholder+'</option>'+items.map(x=>'<option value="'+esc(x.value)+'">'+esc(x.label)+'</option>').join("");if(items.some(x=>x.value===old))el.value=old;};
+ fill("filterCompany",companies.map(x=>({value:x.id,label:x.company_name})),"All Companies");
+ fill("filterClient",clients.map(x=>({value:x.id,label:x.client_name})),"All Clients");
+ fill("filterCategory",[...new Set(clients.map(x=>x.client_category).filter(Boolean))].map(x=>({value:x,label:x})),"All Client Types");
+ fill("filterProjectType",[...new Set(projects.map(x=>x.project_type).filter(Boolean))].map(x=>({value:x,label:x})),"All Project Types");
+}
+
+async function openAdminProject(projectId){
+ if(!isAdmin()){alert("Only Admin can open submitted project details.");return}
+ const {data:p,error}=await db.from("projects").select("*").eq("id",projectId).single();
+ if(error||!p){alert("Could not open project details: "+(error?.message||"Project not found"));return}
+ const [paymentResult,clientResult,trackingResult]=await Promise.all([
+  db.from("payments").select("*").eq("project_id",projectId).order("payment_date",{ascending:true}),
+  db.from("clients").select("client_name,client_category,email,phone,company_id").eq("id",p.client_id).maybeSingle(),
+  db.from("project_admin_tracking").select("*").eq("project_id",projectId).maybeSingle()
+ ]);
+ if(paymentResult.error||clientResult.error||trackingResult.error){alert("Related project details could not be loaded: "+[paymentResult.error,clientResult.error,trackingResult.error].filter(Boolean).map(x=>x.message).join("; "));return}
+ const c=clientResult.data||{},t=trackingResult.data||{},payRows=paymentResult.data||[],m=adminMetrics.find(x=>x.project_id===projectId)||{};
+ const value=(label,v)=>'<div class="form-section"><label>'+esc(label)+'</label><p style="font-size:25px;margin:7px 0;overflow-wrap:anywhere">'+esc(v===null||v===undefined||v===""?"—":String(v))+'</p></div>';
+ const yn=v=>v===true?"Yes":v===false?"No":v??"—";
+ const paymentMarkup=payRows.length?payRows.map((x,i)=>'<div class="form-section"><h4>Payment '+(i+1)+'</h4>'+value("Payment Made",x.payment_type)+value("Payment Amount",money(x.amount))+value("Payment Made Date",x.payment_date)+value("Payment Status",x.status)+value("Payment Mode",x.payment_mode)+value("Reference Number",x.reference_number)+value("Notes",x.notes)+'</div>').join(""):'<p class="muted">No payment records linked to this project.</p>';
+ $("adminProjectDetailContent").innerHTML=
+  '<p><b>Project ID:</b> '+esc(p.id)+' | <b>Project Code:</b> '+esc(p.project_code||"—")+' | <b>Workflow:</b> '+esc(p.workflow_stage||"—")+' | <b>Revision:</b> '+esc(p.revision_no||1)+'</p>'+
+  '<p><button type="button" data-edit-project="'+esc(p.id)+'">Edit This Project</button></p>'+
+  '<div class="form-section"><h4>1. Project Details</h4>'+value("Client Name",c.client_name)+value("Client Category",c.client_category)+value("Client Email",c.email)+value("Client Mobile",c.phone)+value("Project Name",p.project_name)+value("Project Location",p.project_location)+value("Execution Stage",p.execution_stage)+value("Execution Stage Remarks",p.execution_stage_remarks)+value("Approximate Project Value",money(p.project_value))+value("Project Type",p.project_type)+'</div>'+
+  '<div class="form-section"><h4>2. Project Timeline</h4>'+value("Project Start Date",p.project_start_date)+value("Expected Project End Date",p.expected_project_end_date)+value("Actual Project End Date",p.actual_project_end_date||p.project_end_date)+value("Project Hold",yn(p.project_hold))+value("Project Execution",p.wip_delay_reason)+value("Project Execution Reason / Remarks",p.project_execution_remarks)+'</div>'+
+  '<div class="form-section"><h4>3. Billing & Materials</h4>'+value("Billing Done",yn(p.billing_done))+value("Billing Date",p.billing_date)+value("Billing Amount with Tax",money(p.billing_amount_with_tax??p.project_value))+value("Material Dispatch Date",p.material_dispatch_date)+value("Billing Delay Reason",p.billing_delay_reason)+value("Material Delivered Date",p.material_delivered_date)+value("Material Collection Date",p.material_collection_date)+'</div>'+
+  '<div class="form-section"><h4>4. Payment Details</h4>'+paymentMarkup+'</div>'+
+  '<div class="form-section"><h4>5. Payment Delay Reason</h4>'+value("Payment Delay Reason",p.payment_delay_reason)+'</div>'+
+  '<div class="form-section"><h4>6. Comments / Remarks</h4>'+value("Client Comments / Remarks",p.client_remarks)+'</div>'+
+  '<div class="form-section"><h4>7. Admin Review & Analysis</h4>'+value("Execution Delay Reason (Admin Tracking)",t.project_delay_reason)+value("Billing Delay Reason (Admin Tracking)",t.billing_delay_reason)+value("Payment Delay Reason (Admin Tracking)",t.payment_delay_reason)+value("Execution in Time",m.execution_in_time===null?"—":m.execution_in_time?"Yes":"No")+value("Execution Delay (Days)",m.execution_delay_days)+value("Execution Delay Comment",m.execution_delay_comment)+value("Material in Time",m.material_in_time===null?"—":m.material_in_time?"Yes":"No")+value("Material Delay (Days)",m.material_delay_days)+value("Material Delay Comment",m.material_delay_comment)+value("Billing in Time",m.billing_in_time===null?"—":m.billing_in_time?"Yes":"No")+value("Billing Delay (Days)",m.billing_delay_days)+value("Billing Delay Comment",m.billing_delay_comment)+value("Payment in Time",m.payment_in_time===null?"—":m.payment_in_time?"Yes":"No")+value("Payment Delay (Days)",m.payment_delay_days)+value("Payment Delay Comment",m.payment_delay_comment)+value("Payment Deficit",m.payment_deficit)+value("Inactive Project Amount",yn(m.inactive_project_amount))+value("Inactive Project Value",money(m.inactive_project_value))+value("CEG Service Designed",m.ceg_service_designed)+value("Money Leakage",money(m.money_leakage))+value("Finalised At",p.finalized_at)+value("Finalised By",p.finalized_by)+'</div>';
+ $("adminProjectDetail").classList.remove("hidden");
+ $("adminProjectDetail").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function projectAgingDays(from,to){return dateDays(from,to);}
+function renderClientProjectSummary(){
+ const body=$("clientProjectSummaryRows"),head=$("clientProjectSummaryHead");if(!body||!head)return;
+ if(isAdmin()){$("clientProjectSummary").classList.add("hidden");return;}
+ $("clientProjectSummary").classList.remove("hidden");
+ head.innerHTML=projectSummaryHeaderHtml();
+ const rows=finalReportProjects();
+ if(!rows.length){body.innerHTML='<tr><td colspan="38" class="muted">No final-published projects yet.</td></tr>';return;}
+ body.innerHTML=rows.map((p,i)=>'<tr>'+projectSummaryCellsHtml(p,i+1)+'<td><button type="button" class="danger" data-delete-client-project="'+esc(p.id)+'">Delete</button></td></tr>').join("");
+}
+async function deleteClientProject(id){
+ const p=projects.find(x=>x.id===id);if(!p)return;
+ if(!confirm("Delete "+(p.project_code||p.project_name)+"? It will disappear from the active Client and Admin lists."))return;
+ const {data,error}=await db.from("projects").update({deleted_at:new Date().toISOString()}).eq("id",id).select("id,deleted_at").single();
+ if(error||!data){alert("Delete failed: "+(error?.message||"No record updated."));return;}
+ await load();
+}
+function resetClientProjectForm(){
+ ["projectName","projectLocation","projectApproxValue","projectStart","expectedProjectEnd","projectEnd","billingDate","billingAmount","projectPaymentAmount","projectPaymentDate","materialDispatch","materialDelivered","projectMoneyLeakage","projectRemarks","executionStageRemarks","projectExecutionRemarks","projectExecutionDelayComment","projectMaterialDelayComment","projectBillingDelayComment","projectPaymentDelayComment","projectPaymentDeficit"].forEach(id=>{if($(id))$(id).value="";});$("projectServiceDetails").value="";$("projectServiceDetails").querySelectorAll("option[data-legacy-service]").forEach(o=>o.remove());
+ ["projectType","projectExecutionStage","projectPaymentType","projectWipReason","projectBillingDelayReason","projectPaymentDelayReason"].forEach(id=>{if($(id))$(id).selectedIndex=0;});
+ $("billingDone").value="false";$("inactiveProjectAmount").value="false";$("inactiveProjectValue").value="";$("projectCegDate").value=new Date().toISOString().slice(0,10);["projectExecutionInTime","projectMaterialInTime","projectBillingInTime","projectPaymentInTime"].forEach(id=>$(id).value="");["projectExecutionDelayDays","projectMaterialDelayDays","projectBillingDelayDays","projectPaymentDelayDays"].forEach(id=>$(id).value="");$("projectServiceDetails").value="";$("projectMoneyLeakage").value="";
+ $("projectCodePreview").classList.add("hidden");$("projectCodePreview").dataset.projectCode="";if($("projectCodeInput"))$("projectCodeInput").value="";$("generateProjectCodeBtn").disabled=false;$("generateProjectCodeBtn").textContent="Regenerate Project ID";
+ refreshExpectedDate("projectStart","expectedProjectEnd","");
+}
+function setProjectCode(value){
+ const code=String(value||"").trim().toUpperCase();
+ $("projectCodeInput").value=code;
+ $("projectCodePreview").textContent=code?"Project ID: "+code:"";
+ $("projectCodePreview").dataset.projectCode=code;
+ $("projectCodePreview").classList.toggle("hidden",!code);
+}
+async function generateProjectId(){
+ const btn=$("generateProjectCodeBtn");btn.disabled=true;btn.textContent="Generating…";
+ const {data,error}=await db.rpc("generate_project_code",{p_project_name:"Project"});
+ if(error||!data){btn.disabled=false;btn.textContent="Regenerate Project ID";alert("Project ID generation failed: "+(error?.message||"No ID returned."));return;}
+ const digits=String(data).match(/\d+/g)?.join("")||"";
+ if(!digits){btn.disabled=false;btn.textContent="Regenerate Project ID";alert("The ID generator returned an invalid ID. No project was saved.");return;}
+ const code="CEG"+digits.padStart(4,"0");
+ setProjectCode(code);
+ btn.textContent="Regenerate Project ID";btn.disabled=false;
+}
+function toggleProjectCodeOverride(){
+ if(!isAdmin()){alert("Only Admin can override a Project ID.");return;}
+ const input=$("projectCodeInput"),enabled=input.readOnly;
+ input.readOnly=!enabled;
+ $("overrideProjectCodeBtn").textContent=enabled?"Lock ID":"Edit ID";
+ $("projectCodeOverrideNote").classList.toggle("hidden",!enabled);
+ if(enabled)input.focus();
+}
+function renderClientAssignedProjects(){
+ const tabs=$("clientProjectTabs");
+ if(!tabs)return;
+ const clientView=!isAdmin();
+ tabs.classList.toggle("hidden",!clientView);
+ if(!clientView)return;
+ const assigned=projects.filter(p=>p.workflow_stage!=="final"&&clients.some(c=>c.id===p.client_id));
+ const target=$("clientResubmitProjects");
+ if(!target)return;
+ target.innerHTML=assigned.length?assigned.map(p=>{
+  const ready=!!p.project_start_date;
+  const client=clients.find(c=>c.id===p.client_id);
+  return '<div class="project"><b>'+esc(p.project_code||"Project ID pending")+' — '+esc(p.project_name||"Untitled Project")+'</b><p><span class="status '+(ready?"yellow":"neutral")+'">'+(ready?"Submitted · Awaiting Admin Review":"Ready for Your Details")+'</span></p><p>Customer: '+esc(client?.client_name||"")+' | Type: '+esc(p.project_type||"—")+'</p>'+(ready?'<p>Start: '+esc(p.project_start_date||"—")+' | Expected End: '+esc(p.expected_project_end_date||"—")+'</p><p class="muted">Your details have been submitted. Admin review status will update here.</p>':'<p class="muted">Complete the remaining project details to begin.</p><button type="button" data-complete-project="'+esc(p.id)+'">Complete Project</button>')+'</div>';
+ }).join(""):"<p class='muted'>No projects assigned by Admin yet.</p>";
+}
+function render(){
+ renderClientAssignedProjects();
+ renderClientProjectSummary();
+ const approvedProjects=projects.filter(p=>p.workflow_stage==="final");
+ const totalValue=approvedProjects.reduce((sum,p)=>sum+Number(p.billing_amount_with_tax??p.project_value??0),0);
+ const verifiedCollection=approvedProjects.reduce((sum,p)=>sum+paid(p.id),0);
+ const outstandingValue=Math.max(0,totalValue-verifiedCollection);
+ const todayLocal=new Date();todayLocal.setHours(0,0,0,0);
+ const maxAging=approvedProjects.reduce((max,p)=>{
+  const actual=p.actual_project_end_date||p.project_end_date||p.material_delivered_date;
+  if(!actual)return max;
+  const start=new Date(actual+"T00:00:00");
+  return Math.max(max,Math.max(0,Math.floor((todayLocal-start)/86400000)));
+ },0);
+ const mappedServices=isAdmin()?[...new Set(approvedProjects.map(p=>(adminMetrics.find(t=>t.project_id===p.id)||{}).ceg_service_designed).filter(v=>v&&v.trim()))]:[];
+ $("summaryContent").innerHTML=
+  `<div class="summary-overview-item"><small>Project</small><strong>${approvedProjects.length} ${approvedProjects.length===1?"Project":"Projects"}</strong></div>
+  <div class="summary-overview-item"><small>Total Project Value</small><strong>${money(totalValue)}</strong></div>
+  <div class="summary-overview-item"><small>Outstanding Value</small><strong>${money(outstandingValue)}</strong></div>
+  <div class="summary-overview-item"><small>Aging · Highest across projects</small><strong>${maxAging} days</strong></div>
+  <div class="summary-overview-item" style="grid-column:1/-1"><small>Services Required · Admin-approved</small><div class="service-list">${mappedServices.length?mappedServices.map(esc).join(" · "):"No service mapped yet by Admin"}</div></div>`;
+ const ctaDefinitions=[
+  {key:"execution",level:"attention",title:"Project Execution Delay",label:"ATTENTION",rule:"1–15 days"},
+  {key:"execution",level:"critical",title:"Project Execution Delay",label:"CRITICAL",rule:"More than 15 days"},
+  {key:"billing",level:"attention",title:"Work Done – Billing Delay",label:"ATTENTION",rule:"1–2 days"},
+  {key:"billing",level:"critical",title:"Work Done – Billing Delay",label:"CRITICAL",rule:"More than 2 days"},
+  {key:"payment",level:"attention",title:"Billing Done – Payment Delay",label:"ATTENTION",rule:"1–7 days"},
+  {key:"payment",level:"critical",title:"Billing Done – Payment Delay",label:"CRITICAL",rule:"More than 7 days"}
+ ];
+ const statusFor=(key,level)=>projects.map(p=>({project:p,delay:delayInfo(p)[key]})).filter(x=>x.delay.days!==null&&(level==="attention"?(x.delay.days>=1&&x.delay.days<({execution:16,billing:3,payment:8}[key])):x.delay.days>=({execution:16,billing:3,payment:8}[key])));
+ const cards=ctaDefinitions.map(def=>{
+  const matches=statusFor(def.key,def.level);
+  const list=matches.length?matches.map(x=>`<div><b>${esc(x.project.project_code||x.project.project_name)}</b> · ${x.delay.days} day${x.delay.days===1?"":"s"}</div>`).join(""):'<div class="cta-empty">No projects in this category</div>';
+  return `<article class="cta-card ${def.level}"><div class="cta-level">${def.label}</div><h4>${def.title}</h4><div class="cta-count">${matches.length}</div><div class="cta-rule">Delay: ${def.rule}</div><div class="cta-list">${list}</div></article>`;
+ }).join("");
+ const summaryMap=new Map();
+ projects.forEach(p=>{
+  const client=clients.find(c=>c.id===p.client_id)||{},key=p.client_id||"unlinked";
+  if(!summaryMap.has(key))summaryMap.set(key,{name:companies.find(c=>c.id===client.company_id)?.company_name||client.client_name||"Unlinked client",clientName:client.client_name||"",totalProjects:0,cta:0,blocked:0,delayDays:0,leakage:0,billTotal:0});
+  const row=summaryMap.get(key);row.totalProjects+=1;
+  const d=delayInfo(p),days=["execution","billing","payment"].reduce((sum,k)=>sum+Math.max(0,Number(d[k].days||0)),0);
+  if(days<1)return;
+  const bill=Number(p.billing_amount_with_tax??p.project_value??0),blocked=bill*.15;
+  row.cta+=1;row.blocked+=blocked;row.delayDays+=days;row.leakage+=blocked*.15/365*days;row.billTotal+=bill;
+ });
+ const summaryRows=[...summaryMap.values()];
+ const totals=summaryRows.reduce((t,r)=>({totalProjects:t.totalProjects+r.totalProjects,cta:t.cta+r.cta,blocked:t.blocked+r.blocked,delayDays:t.delayDays+r.delayDays,leakage:t.leakage+r.leakage,billTotal:t.billTotal+r.billTotal}),{totalProjects:0,cta:0,blocked:0,delayDays:0,leakage:0,billTotal:0});
+ const pct=(leak,bill)=>bill>0?(leak/bill*100).toFixed(2)+"%":"—";
+ const summaryTable=summaryRows.length?summaryRows.map(r=>`<tr><td><b>${esc(r.name)}</b>${r.clientName&&r.clientName!==r.name?`<span class="summary-sub">${esc(r.clientName)}</span>`:""}</td><td>${r.totalProjects}</td><td>${r.cta}</td><td>${money(r.blocked)}</td><td>${r.delayDays} days</td><td>${money(r.leakage)}<span class="summary-sub">${pct(r.leakage,r.billTotal)} of full bill</span></td><td>${r.cta?"ANGAD":"—"}</td></tr>`).join(""):'<tr><td colspan="7" class="muted">No project records available.</td></tr>';
+ const summarySection=`<div class="cta-heading" style="margin-top:22px"><div><h3>Overall Project Summary</h3><p>Client-wise project overview and open-delay financial analysis</p></div><span class="status neutral">Admin only</span></div><div class="summary-kpis"><div class="summary-kpi"><small>All delay days</small><b>${totals.delayDays}</b></div><div class="summary-kpi"><small>Estimated money leakage</small><b>${money(totals.leakage)}</b></div><div class="summary-kpi"><small>Leakage % of full bill</small><b>${pct(totals.leakage,totals.billTotal)}</b></div></div><div class="summary-table-wrap"><table class="summary-table"><thead><tr><th>Client name / Company</th><th>Total projects</th><th>Call to action</th><th>Amount blocked (15%)</th><th>Sum of delay</th><th>Money leakage</th><th>Service required</th></tr></thead><tbody>${summaryTable}</tbody><tfoot><tr><td>Overall total</td><td>${totals.totalProjects}</td><td>${totals.cta}</td><td>${money(totals.blocked)}</td><td>${totals.delayDays} days</td><td>${money(totals.leakage)}<span class="summary-sub">${pct(totals.leakage,totals.billTotal)} of full bill</span></td><td>${totals.cta?"ANGAD":"—"}</td></tr></tfoot></table></div><p class="muted">Calculation: Amount blocked = recorded full bill amount × 15%. Estimated leakage = amount blocked × 15% annual rate ÷ 365 × open delay days. Leakage % = estimated leakage ÷ recorded full bill amount × 100. Call to Action counts each delayed project once; delay days add execution, billing and payment open-delay days.</p>`;
+ $("delayDashboard").classList.toggle("hidden",!isAdmin());
+ $("clientActionDashboard").classList.toggle("hidden",isAdmin());
+ if(!isAdmin()){
+  const clientDefs=[
+   {key:"execution",level:"attention",label:"ATTENTION",title:"Project Execution Delay",rule:"1–15 days"},
+   {key:"execution",level:"critical",label:"CRITICAL",title:"Project Execution Delay",rule:"More than 15 days"},
+   {key:"billing",level:"attention",label:"ATTENTION",title:"Work Done – Billing Delay",rule:"1–2 days"},
+   {key:"billing",level:"critical",label:"CRITICAL",title:"Work Done – Billing Delay",rule:"More than 2 days"},
+   {key:"payment",level:"attention",label:"ATTENTION",title:"Billing Done – Payment Delay",rule:"1–7 days"},
+   {key:"payment",level:"critical",label:"CRITICAL",title:"Billing Done – Payment Delay",rule:"More than 7 days"}
+  ];
+  const threshold={execution:16,billing:3,payment:8};
+  const ctaHtml=clientDefs.map(def=>{
+   const matches=projects.map(p=>({p,d:delayInfo(p)[def.key],t:adminTracking.find(x=>x.project_id===p.id)||{}})).filter(x=>x.d.days!==null&&(def.level==="attention"?x.d.days>=1&&x.d.days<threshold[def.key]:x.d.days>=threshold[def.key]));
+   const items=matches.length?matches.map(x=>{
+    const reason=def.key==="execution"?(x.t.project_delay_reason||x.p.wip_delay_reason):def.key==="billing"?x.t.billing_delay_reason:x.t.payment_delay_reason;
+    return `<div><b>${esc(x.p.project_code||x.p.project_name)}</b> · ${x.d.days} ageing day(s)${reason?`<br><span class="muted">Reason: ${esc(reason)}</span>`:""}</div>`;
+   }).join(""):'<div class="cta-empty">No projects in this category</div>';
+   return `<article class="cta-card ${def.level}"><div class="cta-level">${def.label}</div><h4>${def.title}</h4><div class="cta-count">${matches.length}</div><div class="cta-rule">Ageing: ${def.rule}</div><div class="cta-list">${items}</div></article>`;
+  }).join("");
+  $("clientActionDashboard").innerHTML=`<div class="cta-heading"><div><h3>My Call To Action</h3><p>Only your projects · Ageing, reason and service mapped by Admin</p></div></div><div class="cta-grid">${ctaHtml}</div><p class="muted">Money leakage and amount-blocked calculations are not shown in the Client Portal.</p>`;
+ }
+ $("delayDashboard").innerHTML=isAdmin()?`<div class="cta-heading"><div><h3>Call To Action For Clients</h3><p>Open delays grouped by stage and urgency · Based on project and payment dates</p></div><span class="status neutral">6 individual categories</span></div><div class="cta-grid">${cards}</div><p class="muted">Execution: Expected End Date → today while work is in progress. Billing: Actual Project End Date → Billing Date. Payment: Billing Date → full verified payment date. Cleared stages are removed from the action list.</p>${summarySection}`:"";
+ const renderProjectCard=p=>{
+  const c=clients.find(x=>x.id===p.client_id),v=Number(p.project_value||0),got=paid(p.id);
+  const percent=v>0?Math.min(100,got/v*100):0,t=adminTracking.find(x=>x.project_id===p.id)||{};
+  const fullDate=fullCollectionDate(p),d=delayInfo(p);
+  const badge=(label,item,reason)=>item.days===null||item.days<1?"":`<span class="status ${item.status}">${label}: ${item.days} days</span>`+(reason?` <span class="muted">Reason: ${esc(reason)}</span>`:"");
+  const history=projectRevisions.filter(r=>r.project_id===p.id).map(r=>`<li>Revision ${r.revision_no}: ${esc(r.revision_type.replace("_"," "))} — ${esc(r.revision_note||"")} <span class="muted">${esc(String(r.created_at||"").slice(0,10))}</span></li>`).join("");
+  const clientSubmitted=clients.some(x=>x.user_id&&x.user_id===p.created_by);
+  const adminActions=isAdmin()?(p.workflow_stage!=="final"?`<p><button data-open-client-submission="${p.id}">Edit Project</button><button data-open-project="${p.id}">View Full Details</button><button data-finalize="${p.id}">Publish & Generate Report</button></p>`:`<p><button data-open-client-submission="${p.id}">Edit Project</button><button data-open-project="${p.id}">View Full Details</button></p>`):"";
+  const service=t.ceg_service_designed||"Not yet mapped by Admin";
+  const legacyService=service==="Previously marked Yes";
+  const serviceLabel=legacyService?"Legacy service flag — exact service name not recorded":service;
+  const priceMatch=String(service).match(/₹[\d,]+\*?/);
+  const serviceMarkup=`<div class="notice"><b>CEG Service mapped by Admin:</b> ${esc(serviceLabel)}<br><b>Mapped price:</b> ${priceMatch?esc(priceMatch[0]):"Not recorded — Admin must confirm the exact service and price"}</div>`;
+  const clientDelays=!isAdmin()?[
+   badge("Execution ageing",d.execution,t.project_delay_reason||p.wip_delay_reason),
+   badge("Billing ageing",d.billing,t.billing_delay_reason),
+   badge("Payment ageing",d.payment,t.payment_delay_reason)
+  ].filter(Boolean).join(" "):"";
+  return `<div class="project"><b>${esc(p.project_code||"Project ID pending")} — ${esc(p.project_name)}</b><p>Revision: ${Number(p.revision_no||1)} | Client: ${esc(c?.client_name||"Client")} | Type: ${esc(p.project_type||"—")}</p><p>Start: ${esc(p.project_start_date||"—")} | Expected End: ${esc(p.expected_project_end_date||"—")} | Actual End: ${esc(p.actual_project_end_date||p.project_end_date||"—")} | Hold: ${p.project_hold?"Yes":"No"}</p>${isAdmin()?`<h4>Client Submitted Project Details</h4><p><b>Project:</b> ${esc(p.project_name||"—")} | <b>Type:</b> ${esc(p.project_type||"—")}</p><p><b>Start Date:</b> ${esc(p.project_start_date||"—")} | <b>Expected End:</b> ${esc(p.expected_project_end_date||"—")} | <b>Actual End:</b> ${esc(p.actual_project_end_date||p.project_end_date||"—")}</p><p><b>Project Hold:</b> ${p.project_hold?"Yes":"No"} | <b>Project Execution:</b> ${esc(p.wip_delay_reason||"—")}</p><p><b>Execution Stage Remarks:</b> ${esc(p.execution_stage_remarks||"—")} | <b>Project Execution Remarks:</b> ${esc(p.project_execution_remarks||"—")}</p><p><b>Billing Done:</b> ${p.billing_done?"Yes":"No"} | <b>Billing Date:</b> ${esc(p.billing_date||"—")} | <b>Billing Amount incl. Tax:</b> ${money(p.billing_amount_with_tax)}</p><p><b>Material Dispatch Date:</b> ${esc(p.material_dispatch_date||"—")} | <b>Material Delivered Date:</b> ${esc(p.material_delivered_date||"—")}</p><p><b>Billing Delay Reason:</b> ${esc(p.billing_delay_reason||"—")}</p><p><b>Payment Delay Reason:</b> ${esc(p.payment_delay_reason||"—")}</p>${payments.filter(x=>x.project_id===p.id).map(x=>`<p><b>Payment Submitted:</b> ${esc(x.payment_type||"—")} | <b>Amount:</b> ${money(x.amount)} | <b>Date:</b> ${esc(x.payment_date||"—")} | <b>Status:</b> ${esc(x.status||"—")}</p>`).join("")||"<p><b>Payment Submitted:</b> No payment details entered</p>"}<p><b>Execution ageing:</b> ${d.execution.days===null?"—":d.execution.days+" days"} | <b>Billing ageing:</b> ${d.billing.days===null?"—":d.billing.days+" days"} | <b>Payment ageing:</b> ${d.payment.days===null?"—":d.payment.days+" days"}</p><p><b>Delay analysis:</b> ${badge("Execution delay",d.execution,t.project_delay_reason||p.wip_delay_reason)} ${badge("Billing delay",d.billing,t.billing_delay_reason||p.billing_delay_reason)} ${badge("Payment delay",d.payment,t.payment_delay_reason||p.payment_delay_reason)}</p><p><b>Financial Summary:</b> Value ${money(v)} | Verified ${money(got)} | Outstanding ${money(v-got)}</p>`:`<p><span class="status ${p.workflow_stage==="final"?"green":"yellow"}">${p.workflow_stage==="final"?"Final Project Approved":"Under Admin Review"}</span></p><p><b>Execution Stage Remarks:</b> ${esc(p.execution_stage_remarks||"—")} | <b>Project Execution:</b> ${esc(p.wip_delay_reason||"—")} | <b>Project Execution Remarks:</b> ${esc(p.project_execution_remarks||"—")}</p><p>${clientDelays||"No active Call To Action currently."}</p>`} ${p.client_remarks?`<p><b>Client Remarks:</b> ${esc(p.client_remarks)}</p>`:""}<div style="height:7px;background:#e8edf4;border-radius:8px"><div style="height:7px;width:${percent}%;background:#21845b;border-radius:8px"></div></div><details><summary>Revision History (${projectRevisions.filter(r=>r.project_id===p.id).length})</summary><ol>${history||"<li>No history recorded</li>"}</ol></details>${adminActions}</div>`;
+ };
+ $("pendingProjectsHeading").textContent="Add Revision — Pending Admin Review";
+ const pendingProjects=projects.filter(p=>p.workflow_stage!=="final");
+ const finalProjects=projects.filter(p=>p.workflow_stage==="final");
+ const clientUserIds=new Set(clients.map(c=>c.user_id).filter(Boolean));
+ const clientSubmittedProjects=isAdmin()?pendingProjects.filter(p=>!!p.project_start_date&&(p.created_by&&clientUserIds.has(p.created_by)||clients.some(c=>c.id===p.client_id&&c.user_id))):[];
+ const adminCreatedPendingProjects=pendingProjects.filter(p=>!!p.project_start_date&&!clientSubmittedProjects.some(cp=>cp.id===p.id));
+ $("clientSubmittedRevisionProjects").innerHTML=clientSubmittedProjects.length?clientSubmittedProjects.map(p=>"<div class=\"project\"><p><span class=\"status yellow\">CLIENT SUBMITTED · WAITING FOR ADMIN REVIEW</span></p><p><b>Project ID:</b> "+esc(p.id)+"</p>"+renderProjectCard(p)+"</div>").join(""):"<p class='muted'>No client-submitted projects awaiting Admin review.</p>";
+ const pendingMarkup=adminCreatedPendingProjects.length?adminCreatedPendingProjects.map(renderProjectCard).join(""):"<p class='muted'>No Admin-created projects awaiting review.</p>";
+ const finalMarkup=finalProjects.length?finalProjects.map(renderProjectCard).join(""):"<p class='muted'>No final projects approved yet.</p>";
+ $("projects").innerHTML=pendingMarkup;
+ $("finalProjects").innerHTML=finalMarkup;
+ $("adminProjectLists").classList.toggle("hidden",!isAdmin());
+ $("clientProjectTabs").classList.toggle("hidden",isAdmin());
+ renderClientAssignedProjects();
+ renderAdminClientSidebar();setupRecordFilters();renderRecords();
+ $("clientList").innerHTML=clients.length?clients.map(c=>{const company=companies.find(x=>x.id===c.company_id);return `<div class="project"><b>${esc(c.client_name)}</b><p>Company: ${esc(company?.company_name||"Not linked")} | Category: ${esc(c.client_category||"—")}</p><p>${esc(c.email||"")} ${c.phone?"| "+esc(c.phone):""}</p></div>`}).join(""):"<p class='muted'>No clients registered yet.</p>";
+ $("history").innerHTML=payments.length?payments.map(p=>{
+  const project=projects.find(x=>x.id===p.project_id);
+  const buttons=isAdmin()&&p.status==="recorded"?`<p><button data-verify="${p.id}" data-status="verified">Verify</button><button class="danger" data-verify="${p.id}" data-status="rejected">Reject</button></p>`:"";
+  return `<div class="project"><b>${money(p.amount)}</b><p>${esc(project?.project_name||"Project")} | ${esc(p.payment_date||"")}</p><p>${esc(p.payment_type||"")} ${esc(p.payment_mode||"")} | Ref: ${esc(p.reference_number||"Not provided")}</p><span class="badge">${esc(p.status==="recorded"?"Pending verification":p.status)}</span>${buttons}</div>`;
+ }).join(""):"<p class='muted'>No payment records yet.</p>";
+  const admin=isAdmin();
+ $("addEntryBtn").classList.remove("hidden");
+ $("adminTrackingBtn").classList.toggle("hidden",!admin);
+  $("exportBtn").classList.toggle("hidden",!admin);
+ $("recordPaymentBtn").classList.toggle("hidden",!admin);
+ $("recordPaymentBtn").textContent="+ Record Payment";
+ $("paymentForm").classList.toggle("hidden",!admin);
+ $("paymentForm").querySelector("h3").textContent="Record Payment";
+ $("adminClientListSection").classList.toggle("hidden",!admin);
+ $("projectClientAdminOnly").classList.toggle("hidden",!admin);
+ $("addProjectBtn").disabled=true;
+ $("addProjectBtn").classList.add("hidden");
+ $("addProjectBtn").textContent="+ Add Project";
+ $("projectLockNote").classList.toggle("hidden",isAdmin()||clients.length>0);
+ $("saveProject").textContent="Save Project";
+ $("projectClient").innerHTML=clients.map(c=>'<option value="'+c.id+'">'+esc(c.client_name)+'</option>').join("");
+ $("projectClient").value=clients[0]?.id||"";
+ $("projectCustomerNameDisplay").value=clients[0]?.client_name||"";
+ $("projectClientNameDisplay").value=companies.find(x=>x.id===clients[0]?.company_id)?.company_name||"";
+ $("projectCegDate").value=new Date().toISOString().slice(0,10);
+ $("paymentProject").innerHTML=projects.map(p=>'<option value="'+p.id+'">'+esc((p.project_code||"")+ " — "+p.project_name)+'</option>').join("");
+ const previousTrackingProject=$("trackingProject").value;
+ $("trackingProject").innerHTML=pendingProjects.map(p=>'<option value="'+p.id+'">'+esc((p.project_code||"")+ " — "+p.project_name)+'</option>').join("");
+ if(pendingProjects.some(p=>p.id===previousTrackingProject))$("trackingProject").value=previousTrackingProject;
+ if($("trackingProject").value)$("trackingProject").dispatchEvent(new Event("change"));
+}
+async function addClient(){
+ const name=$("clientName").value.trim(),companyName=$("newCompanyName").value.trim();
+ const clientEmail=$("clientEmail").value.trim().toLowerCase();
+ const phoneDigits=$("clientPhone").value.replace(/\D/g,"");
+ const phone=phoneDigits.length===10?"+91"+phoneDigits:phoneDigits.length>10?"+"+phoneDigits:"";
+ const category=$("clientCategory").value;
+ if(!name||!companyName||!category||!clientEmail||!phoneDigits||phoneDigits.length<10){alert("Complete all five mandatory fields: Client Name, Name of Company, Category, Email and Mobile Number.");return}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clientEmail)){alert("Enter a valid email address.");return}
+ let companyId=null;
+ const {data:existingCompany,error:findCompanyError}=await db.from("companies").select("id").ilike("company_name",companyName).limit(1).maybeSingle();
+ if(findCompanyError){alert("Company lookup failed: "+findCompanyError.message);return}
+ if(existingCompany)companyId=existingCompany.id;
+ else{
+  const {data:company,error:companyError}=await db.from("companies").insert({company_name:companyName,created_by:user.id}).select("id").single();
+  if(companyError){alert("Company could not be saved: "+companyError.message);return}
+  companyId=company.id;
+ }
+ const payload={client_name:name,company_id:companyId,client_category:category,email:clientEmail,phone,created_by:user.id};
+ if(!isAdmin())payload.user_id=user.id;
+ const {error}=await db.from("clients").insert(payload);
+ if(error){alert("Entry could not be saved: "+error.message);return}
+ ["clientName","newCompanyName","clientEmail","clientPhone"].forEach(id=>$(id).value="");
+ $("clientCategory").value="";
+ alert("Entry saved successfully. Add Project is now available.");
+ hideForms();await load();
+}
+function openCustomerCompletionProject(projectId){
+ if(isAdmin())return;
+ const p=projects.find(x=>x.id===projectId);
+ if(!p||p.project_start_date){alert("This project is not waiting for customer completion.");return;}
+ clientCompletingProjectId=projectId;
+ const c=clients.find(x=>x.id===p.client_id)||{};
+ $("projectForm").querySelector("h3").textContent="Complete Project · "+(p.project_code||"");
+ $("projectForm").querySelector(".form-section h4").textContent="Customer Details";
+ $("projectCodeInput").value=p.project_code||"";$("projectCodeInput").readOnly=true;
+ $("projectClientAdminOnly").classList.add("hidden");
+ $("projectCustomerNameDisplay").value=c.client_name||"";
+ $("projectClientNameDisplay").value=companies.find(x=>x.id===c.company_id)?.company_name||"";
+ $("projectCegDate").value=p.ceg_date||"";$("projectCegDate").disabled=true;
+ $("projectName").value=p.project_name||"";$("projectName").readOnly=true;
+ $("projectLocation").value=p.project_location||"";$("projectLocation").readOnly=true;
+ $("projectType").value=p.project_type||"";$("projectType").disabled=true;
+ $("projectStart").value=p.project_start_date||"";
+ refreshExpectedDate("projectStart","expectedProjectEnd",p.expected_project_end_date||"");
+ $("projectExecutionStage").value=p.execution_stage||"";
+ $("executionStageRemarks").value=p.execution_stage_remarks||"";
+ $("projectEnd").value=p.actual_project_end_date||p.project_end_date||"";
+ $("projectWipReason").value=p.wip_delay_reason||"";
+ $("projectExecutionRemarks").value=p.project_execution_remarks||"";
+ $("projectApproxValue").value=p.project_value??"";
+ $("billingDone").value=String(!!p.billing_done);$("billingDate").value=p.billing_date||"";
+ $("billingAmount").value=p.billing_amount_with_tax??"";
+ $("materialDispatch").value=p.material_dispatch_date||"";$("materialDelivered").value=p.material_delivered_date||"";
+ $("projectBillingDelayReason").value=p.billing_delay_reason||"";$("projectPaymentDelayReason").value=p.payment_delay_reason||"";
+ $("projectRemarks").value=p.client_remarks||"";
+ $("projectPaymentType").value="";$("projectPaymentAmount").value="";$("projectPaymentDate").value="";
+ $("overrideProjectCodeBtn").classList.add("hidden");$("generateProjectCodeBtn").classList.add("hidden");
+ $("saveProject").textContent="Submit Completed Project";$("saveProject").classList.remove("hidden");
+ $("publishClientProjectBtn").classList.add("hidden");
+ $("projectForm").classList.remove("hidden");$("projectForm").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function saveCustomerProjectCompletion(){
+ const id=clientCompletingProjectId,p=projects.find(x=>x.id===id);
+ if(!p||p.project_start_date){alert("This project is no longer awaiting completion. Refresh and try again.");return;}
+ const start=$("projectStart").value,end=$("expectedProjectEnd").value;
+ if(!start||!end||durationBetween(start,end)<=0){alert("Enter Project Start Date and a valid Expected Project End Date.");return;}
+ const payload={project_start_date:start,expected_project_end_date:end,expected_duration_days:durationBetween(start,end),execution_stage:$("projectExecutionStage").value||null,execution_stage_remarks:$("executionStageRemarks").value.trim()||null,actual_project_end_date:$("projectEnd").value||null,project_end_date:$("projectEnd").value||null,wip_delay_reason:$("projectWipReason").value||null,project_execution_remarks:$("projectExecutionRemarks").value.trim()||null,project_value:$("projectApproxValue").value===""?null:Number($("projectApproxValue").value),billing_done:$("billingDone").value==="true",billing_date:$("billingDate").value||null,billing_amount_with_tax:$("billingAmount").value===""?null:Number($("billingAmount").value),material_dispatch_date:$("materialDispatch").value||null,material_delivered_date:$("materialDelivered").value||null,billing_delay_reason:$("projectBillingDelayReason").value||null,payment_delay_reason:$("projectPaymentDelayReason").value||null,client_remarks:$("projectRemarks").value.trim()||null};
+ const payType=$("projectPaymentType").value,payAmount=$("projectPaymentAmount").value,payDate=$("projectPaymentDate").value;
+ if((payType||payAmount||payDate)&&(!payType||!payAmount||Number(payAmount)<=0||!payDate)){alert("For a payment entry, select Full or Part and enter amount and date together.");return;}
+ const {error}=await db.from("projects").update(payload).eq("id",id).select("id").single();
+ if(error){alert("Project submission failed: "+error.message);return;}
+ let paymentSaveError=null;
+ if(payType||payAmount||payDate){
+  const {error:paymentError}=await db.from("payments").insert({project_id:id,amount:Number(payAmount),payment_date:payDate,payment_type:payType,status:"recorded",recorded_by:user.id,notes:"Client payment entry awaiting Admin verification"});
+  paymentSaveError=paymentError;
+ }
+ clientCompletingProjectId=null;
+ $("projectName").readOnly=false;$("projectLocation").readOnly=false;$("projectType").disabled=false;$("projectCegDate").disabled=false;
+ $("projectForm").classList.add("hidden");$("saveProject").textContent="Save Project";$("projectForm").querySelector("h3").textContent="Add Project";
+ alert(paymentSaveError?"Project details submitted to Admin. Payment entry could not be saved: "+paymentSaveError.message:"Project details submitted to Admin for review.");
+ await load();
+}
+async function addProject(){
+ if(clientCompletingProjectId&&!isAdmin()){await saveCustomerProjectCompletion();return;}
+ if(adminEditingClientProjectId){await saveClientSubmittedProject();return;}
+ const name=$("projectName").value.trim(),billing=$("billingAmount").value,clientId=$("projectClient").value,projectCode=$("projectCodeInput").value.trim().toUpperCase();
+ if(!clients.length||!clientId||!clients.some(c=>c.id===clientId)||!name||!/^CEG\d{4,}r?$/i.test(projectCode)||!$("projectType").value||!$("projectStart").value||!$("expectedProjectEnd").value){alert("A valid Project ID is required. Complete Project Name, Project Type, Project Start Date and Expected Project End Date.");return;}
+ const {data:duplicateCode,error:codeCheckError}=await db.from("projects").select("id").eq("project_code",projectCode).is("deleted_at",null).limit(1).maybeSingle();
+ if(codeCheckError){alert("Project ID could not be checked: "+codeCheckError.message);return;}
+ if(duplicateCode){alert("This Project ID is already in use. Use Edit ID to enter a unique ID or regenerate it.");return;}
+ const payType=$("projectPaymentType").value,payAmount=$("projectPaymentAmount").value,payDate=$("projectPaymentDate").value,hasPayment=!!(payType||payAmount||payDate);
+ if(hasPayment&&(!payType||!payAmount||Number(payAmount)<=0||!payDate)){alert("For a payment entry, select Full or Part and enter amount and date.");return;}
+ const payload={client_id:clientId,project_code:projectCode,ceg_date:$("projectCegDate").value||null,project_name:name,project_location:$("projectLocation").value.trim()||null,execution_stage:$("projectExecutionStage").value||null,execution_stage_remarks:$("executionStageRemarks").value.trim()||null,project_execution_remarks:$("projectExecutionRemarks").value.trim()||null,client_remarks:$("projectRemarks").value.trim()||null,project_value:$("projectApproxValue").value===""?null:Number($("projectApproxValue").value),billing_amount_with_tax:billing===""?null:Number(billing),billing_done:$("billingDone").value==="true",billing_date:$("billingDate").value||null,project_type:$("projectType").value,project_start_date:$("projectStart").value,expected_duration_days:durationBetween($("projectStart").value,$("expectedProjectEnd").value),expected_project_end_date:$("expectedProjectEnd").value,actual_project_end_date:$("projectEnd").value||null,project_end_date:$("projectEnd").value||null,project_hold:false,wip_delay_reason:$("projectWipReason").value||null,billing_delay_reason:$("projectBillingDelayReason").value||null,payment_delay_reason:$("projectPaymentDelayReason").value||null,material_dispatch_date:$("materialDispatch").value||null,material_delivered_date:$("materialDelivered").value||null,status:"active",workflow_stage:"revision",revision_no:1,created_by:user.id};
+ const {data,error}=await db.from("projects").insert(payload).select("*").single();if(error){alert(error.message);return;}
+ if(isAdmin()){const metricPayload=buildProjectAdminMetrics(data.id);const {error:metricError}=await db.from("project_admin_metrics").upsert(metricPayload);if(metricError){alert("Project saved, but Admin-only tracking could not be saved: "+metricError.message);await load();return;}}
+ resetClientProjectForm();
+ if(hasPayment){const {error:pe}=await db.from("payments").insert({project_id:data.id,amount:Number(payAmount),payment_date:payDate,payment_type:payType,status:"recorded",recorded_by:user.id,notes:"Client payment entry awaiting Admin verification"});if(pe){alert("Project saved, but payment entry failed: "+pe.message);await load();return;}}
+ alert("Project saved and automatically shared with Admin. Project ID: "+data.project_code);
+ hideForms();await load();
+}
+async function saveAdminTracking(){
+ if(!isAdmin()){alert("Only Admin can add a revision.");return}
+ const projectId=adminClientEditProjectId||$("trackingProject").value;if(!projectId){alert("Select a project");return}
+ const project=projects.find(p=>p.id===projectId);
+ if(!project){alert("Project not found. Refresh and try again.");return}
+ if(project.workflow_stage==="final"){alert("This project is already final. Reopen it through Admin review before revising.");return}
+ const projectChanges={
+  project_name:$("revProjectName").value.trim(),
+  project_type:$("revProjectType").value||null,
+  project_start_date:$("revProjectStart").value||null,
+   expected_duration_days:durationBetween($("revProjectStart").value,$("revExpectedProjectEnd").value),
+   expected_project_end_date:$("revExpectedProjectEnd").value||null,
+   actual_project_end_date:$("revProjectEnd").value||$("revMaterialDelivered").value||addCalendarDays($("revMaterialDispatch").value,7)||null,
+  project_end_date:$("revProjectEnd").value||$("revMaterialDelivered").value||addCalendarDays($("revMaterialDispatch").value,7)||null,
+  project_hold:$("revProjectHold").value==="true",
+  wip_delay_reason:$("revWipReason").value||null,project_execution_remarks:$("revProjectExecutionRemarks").value.trim()||null,
+  billing_done:$("revBillingDone").value==="true",
+  billing_date:$("revMaterialDispatch").value||null,
+  billing_amount_with_tax:$("revBillingAmount").value===""?null:Number($("revBillingAmount").value),
+  material_dispatch_date:$("revMaterialDispatch").value||null,
+  material_delivered_date:$("revMaterialDelivered").value||addCalendarDays($("revMaterialDispatch").value,7)||null,
+  billing_delay_reason:$("revBillingDelayReason").value||null,
+  client_remarks:$("revClientRemarks").value.trim()||null
+ };
+ if(!projectChanges.project_name||!projectChanges.project_type||!projectChanges.project_start_date||projectChanges.expected_duration_days<=0||!projectChanges.expected_project_end_date){alert("Project Name, Project Type, Start Date and Expected Project End Date are mandatory.");return}
+ const {error:projectEditError}=await db.from("projects").update(projectChanges).eq("id",projectId);
+ if(projectEditError){alert("Project details could not be revised: "+projectEditError.message);return}
+ const trackingPayload={
+  project_id:projectId,
+  project_delay_reason:$("editProjectDelayReason").value||null,
+  billing_delay_reason:$("editBillingDelayReason").value||null,
+  payment_delay_reason:$("editPaymentDelayReason").value||null,
+  updated_by:user.id
+ };
+ const {error}=await db.from("project_admin_tracking").upsert(trackingPayload);
+ if(error){alert(error.message);return}
+ const oldMetrics=adminMetrics.find(x=>x.project_id===projectId)||{};
+ const latestPayment=payments.filter(x=>x.project_id===projectId).slice().sort((a,b)=>String(a.payment_date||"").localeCompare(String(b.payment_date||""))).at(-1);
+ const executionDiff=signedDateDays(projectChanges.expected_project_end_date,projectChanges.actual_project_end_date);
+ const materialDiff=signedDateDays(projectChanges.material_dispatch_date,projectChanges.material_delivered_date);
+ const billingDiff=signedDateDays(projectChanges.actual_project_end_date,projectChanges.billing_date);
+ const paymentDiff=signedDateDays(projectChanges.billing_date,latestPayment?.payment_date||null);
+ const metricUpdate={...oldMetrics,project_id:projectId,execution_in_time:executionDiff===null?null:executionDiff<=0,execution_delay_days:executionDiff===null?null:Math.max(0,executionDiff),material_in_time:materialDiff===null?null:materialDiff<=0,material_delay_days:materialDiff===null?null:Math.max(0,materialDiff),billing_in_time:billingDiff===null?null:billingDiff<=0,billing_delay_days:billingDiff===null?null:Math.max(0,billingDiff),payment_in_time:paymentDiff===null?null:paymentDiff<=0,payment_delay_days:paymentDiff===null?null:Math.max(0,paymentDiff),inactive_project_value:oldMetrics.inactive_project_amount?project.project_value:null,ceg_service_designed:$("editCegDesigned").value||null,updated_by:user.id};delete metricUpdate.updated_at;
+ const {error:metricError}=await db.from("project_admin_metrics").upsert(metricUpdate);
+ if(metricError){alert("Admin revision saved, but Admin-only tracking could not be saved: "+metricError.message);return}
+ if(adminClientEditProjectId===projectId){
+  adminClientEditProjectId=null;
+  $("adminTrackingForm").querySelector("h3").textContent="Add Revision (Admin)";
+  $("saveAdminTracking").textContent="Save Revision";
+  $("trackingProjectLabel").classList.remove("hidden");$("trackingProject").classList.remove("hidden");
+  $("revisionNote").value="";hideForms();await load();
+  alert("Client-submitted project updated successfully. Project ID: "+project.id);
+  return;
+ }
+ const nextRevision=Number(project.revision_no||1)+1;
+ const {error:updateError}=await db.from("projects").update({revision_no:nextRevision,workflow_stage:"revision"}).eq("id",projectId);
+ if(updateError){alert("Admin details saved, but project revision number did not update: "+updateError.message);return}
+ const {data:latest,error:fetchError}=await db.from("projects").select("*").eq("id",projectId).single();
+ if(fetchError){alert("Revision number updated, but snapshot could not be read: "+fetchError.message);return}
+ const {error:historyError}=await db.from("project_revisions").insert({
+  project_id:projectId,revision_no:nextRevision,revision_type:"admin_revision",
+  revision_data:{project:latest,admin_tracking:trackingPayload},
+  revision_note:$("revisionNote").value.trim()||"Admin review and revision",
+  created_by:user.id
+ });
+ if(historyError){alert("Revision saved, but history record failed: "+historyError.message);return}
+ alert("Revision "+nextRevision+" saved for "+project.project_code);
+ $("revisionNote").value="";hideForms();await load();
+}
+async function finalizeProject(projectId,skipConfirmation=false){
+ if(!isAdmin()){alert("Only Admin can finalise a project.");return}
+ const project=projects.find(p=>p.id===projectId);
+ if(!project){alert("Project not found.");return}
+ if(!project.project_start_date||!project.expected_project_end_date){alert("Cannot approve: Project Start Date and Expected Project End Date are mandatory. Add them in Add Revision first.");return}
+  if(!skipConfirmation&&!confirm("Publish the latest data for "+(project.project_code||project.project_name)+" to Admin Summary, Client Summary and Excel?"))return;
+ const nextRevision=Number(project.revision_no||1)+1;
+ const revisedCode=project.workflow_stage==="final"&&!/r$/i.test(project.project_code||"")?(String(project.project_code||"").replace(/r\d*$/i,"")+"r"):(project.project_code||"");
+ const {error}=await db.from("projects").update({
+  project_code:revisedCode,workflow_stage:"final",revision_no:nextRevision,finalized_at:new Date().toISOString(),finalized_by:user.id
+ }).eq("id",projectId);
+ if(error){alert(error.message);return}
+ const {data:latest,error:fetchError}=await db.from("projects").select("*").eq("id",projectId).single();
+ if(fetchError){alert("Project finalised, but final snapshot could not be read: "+fetchError.message);return}
+ const {error:historyError}=await db.from("project_revisions").insert({
+  project_id:projectId,revision_no:nextRevision,revision_type:"finalized",
+  revision_data:{project:latest,admin_tracking:adminTracking.find(t=>t.project_id===projectId)||{},admin_metrics:adminMetrics.find(t=>t.project_id===projectId)||{}},
+  revision_note:"Approved by Admin as Final Project",created_by:user.id
+ });
+ if(historyError){alert("Project finalised, but final history record failed: "+historyError.message);return}
+ alert((revisedCode||project.project_code)+" moved to Final Project.");
+ await load();
+}
+async function addPayment(){
+ const amount=Number($("paymentAmount").value);
+ if(!$("paymentProject").value||amount<=0){alert("Select project and enter valid amount");return}
+ const {error}=await db.from("payments").insert({
+  project_id:$("paymentProject").value,amount,
+  payment_date:$("paymentDate").value||new Date().toISOString().slice(0,10),
+  payment_mode:$("paymentMethod").value,
+  reference_number:$("reference").value.trim()||null,
+  status:"recorded",recorded_by:user.id
+ });
+ if(error){alert(error.message);return}
+ alert("Payment saved as recorded");hideForms();await load();
+}
+async function verify(id,status){
+ if(!confirm("Change payment status to "+status+"?"))return;
+ const updateData=status==="verified"?{status,verified_by:user.id}:{status};
+ const {error}=await db.from("payments").update(updateData).eq("id",id);
+ if(error){alert(error.message);return}
+ await load();
+}
+function finalReportProjects(){
+ return projects.filter(p=>p.workflow_stage==="final"&&!p.deleted_at).slice().sort((a,b)=>String(b.finalized_at||b.created_at||"").localeCompare(String(a.finalized_at||a.created_at||"")));
+}
+function reportCompany(project){
+ const client=clients.find(c=>c.id===project.client_id)||{};
+ return companies.find(c=>c.id===client.company_id)?.company_name||"—";
+}
+function reportPaymentRows(project){
+ return payments.filter(x=>x.project_id===project.id).slice().sort((a,b)=>String(a.payment_date||"").localeCompare(String(b.payment_date||"")));
+}
+function reportSummaryRow(project,today){
+ const company=reportCompany(project),pe=reportPaymentRows(project),last=pe.length?pe[pe.length-1]:null;
+ const expected=project.expected_project_end_date||null,actual=project.actual_project_end_date||project.project_end_date||null;
+ const execution=expected?dateDays(expected,actual||today):null;
+ const billing=actual?dateDays(actual,project.billing_done&&project.billing_date?project.billing_date:today):null;
+ const full=fullCollectionDate(project),target=Number(project.billing_amount_with_tax??project.project_value??0),verified=paid(project.id);
+ const payment=project.billing_date&&target>0?(full?dateDays(project.billing_date,full):verified<target?dateDays(project.billing_date,today):0):null;
+ const totalPayments=pe.reduce((sum,x)=>sum+Number(x.amount||0),0);
+ return [company,project.project_code||"—",project.ceg_date|| (project.created_at?String(project.created_at).slice(0,10):""),project.project_name||"",project.project_type||"",project.project_start_date||"",expected||"",actual||"",project.wip_delay_reason||"",project.project_execution_remarks||"",project.billing_date||"",project.billing_amount_with_tax??project.project_value??"",last?.payment_date||"",totalPayments,(adminMetrics.find(x=>x.project_id===project.id)||{}).ceg_service_designed||"",execution??"",billing??"",payment??"",""];
+}
+function reportCTArows(finals){
+ const rows=[];
+ const actions={
+  execution:"Contact the project team, confirm the recovery plan and record the revised completion commitment.",
+  billing:"Verify completed work and raise the pending bill.",
+  payment:"Follow up for the outstanding payment and record the expected settlement date."
+ };
+ finals.forEach(p=>{
+  const d=delayInfo(p),company=reportCompany(p);
+  [["execution","Project Execution Delay",16],["billing","Work Done – Billing Delay",3],["payment","Billing Done – Payment Delay",8]].forEach(([key,label,critical])=>{
+   const days=d[key].days;if(days===null||days<1)return;
+   rows.push([rows.length+1,p.project_code||"—",company,p.project_name||"",label,days,days>=critical?"CRITICAL":"ATTENTION",actions[key]]);
+  });
+ });
+ return rows;
+}
+function reportAnalysisRows(finals){
+ const today=new Date().toISOString().slice(0,10);
+ return finals.map((p,index)=>{
+  const d=delayInfo(p),value=Number(p.billing_amount_with_tax??p.project_value??0),collected=paid(p.id);
+  return [index+1,p.project_code||"—",reportCompany(p),p.project_name||"",d.execution.days??0,d.billing.days??0,d.payment.days??0,value,collected,Math.max(0,value-collected),Number((adminMetrics.find(x=>x.project_id===p.id)||{}).money_leakage||0)];
+ });
+}
+function reportCompanyRows(finals){
+ const map=new Map();
+ finals.forEach(p=>{
+  const name=reportCompany(p),row=map.get(name)||{count:0,value:0,collected:0,leakage:0};
+  row.count++;row.value+=Number(p.billing_amount_with_tax??p.project_value??0);row.collected+=paid(p.id);row.leakage+=Number((adminMetrics.find(x=>x.project_id===p.id)||{}).money_leakage||0);map.set(name,row);
+ });
+ return [...map.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([name,r])=>[name,r.count,r.value,r.collected,Math.max(0,r.value-r.collected),r.leakage]);
+}
+function reportMasterRows(finals){
+ const headers=["Sl. No.","Project ID","1. Company Name","2. CEG Date","3. Project Name","4. Project Location","5. Project Type","6. Execution Stage","7. Project Start Date","8. Expected Project End Date","9. Actual Project End Date","10. Project Execution","11. Approximate Project Value","12. Billing Done","13. Billing Date","14. Billing Amount with Tax","15. Payment Status","16. Payment Amount","17. Payment Date","18. Material Dispatch Date","19. Material Delivered Date","20. Billing Delay Reason","21. Payment Delay Reason","22. Execution in Time","23. Execution Delay (Days + Comment)","24. Material in Time","25. Material Delay (Days + Comment)","26. Billing in Time","27. Billing Delay (Days + Comment)","28. Payment in Time","29. Payment Deficit","30. Payment Delay (Days + Comment)","31. Inactive Project Amount","32. Inactive Project Value","33. Select CEG Service","34. Money Leakage","35. Remarks"];
+ const rows=finals.map((p,index)=>{
+  const pe=reportPaymentRows(p),last=pe.length?pe[pe.length-1]:null,m=adminMetrics.find(x=>x.project_id===p.id)||{};
+  const delay=(days,comment)=>days===null||days===undefined?"":String(days)+" day(s)"+(comment?" — "+comment:"");
+  return [index+1,p.project_code||"—",reportCompany(p),p.ceg_date||(p.created_at?String(p.created_at).slice(0,10):""),p.project_name||"",p.project_location||"",p.project_type||"",p.execution_stage||"",p.project_start_date||"",p.expected_project_end_date||"",p.actual_project_end_date||p.project_end_date||"",p.wip_delay_reason||"",p.project_value??"",p.billing_done?"Yes":"No",p.billing_date||"",p.billing_amount_with_tax??"",last?.payment_type||"",pe.reduce((sum,x)=>sum+Number(x.amount||0),0),last?.payment_date||"",p.material_dispatch_date||"",p.material_delivered_date||"",p.billing_delay_reason||"",p.payment_delay_reason||"",m.execution_in_time===null||m.execution_in_time===undefined?"":m.execution_in_time?"Yes":"No",delay(m.execution_delay_days,m.execution_delay_comment),m.material_in_time===null||m.material_in_time===undefined?"":m.material_in_time?"Yes":"No",delay(m.material_delay_days,m.material_delay_comment),m.billing_in_time===null||m.billing_in_time===undefined?"":m.billing_in_time?"Yes":"No",delay(m.billing_delay_days,m.billing_delay_comment),m.payment_in_time===null||m.payment_in_time===undefined?"":m.payment_in_time?"Yes":"No",m.payment_deficit||"",delay(m.payment_delay_days,m.payment_delay_comment),m.inactive_project_amount?"Yes":"No",m.inactive_project_value??"",m.ceg_service_designed||"",m.money_leakage??"",p.client_remarks||""];
+ });
+ return [headers,...rows];
+}
+function performanceDashboardData(){
+ const today=new Date().toISOString().slice(0,10);
+ const active=projects.filter(p=>!p.deleted_at);
+ const uniqueCustomers=new Set(active.map(p=>p.client_id).filter(Boolean));
+ const status={onTime:[],delayed:[],billingReady:[],billingDone:[]};
+ const gapDays=(expected)=>expected?Math.round((Date.parse(expected+"T00:00:00Z")-Date.parse(today+"T00:00:00Z"))/86400000):null;
+ active.forEach(p=>{
+  const actual=p.actual_project_end_date||p.project_end_date||null;
+  if(p.billing_done){status.billingDone.push(p);return;}
+  if(actual){status.billingReady.push(p);return;}
+  const gap=gapDays(p.expected_project_end_date||null);
+  if(gap!==null&&gap<0)status.delayed.push(p);else status.onTime.push(p);
+ });
+ const billing=active.reduce((sum,p)=>sum+Number(p.billing_amount_with_tax??p.project_value??0),0);
+ const collection=active.reduce((sum,p)=>sum+paid(p.id),0);
+ const agingRows=status.billingReady.map(p=>{
+  const expected=p.expected_project_end_date||"";
+  const gap=gapDays(expected);
+  return [p.project_code||"—",p.project_name||"",reportCompany(p),expected,gap===null?"":Math.max(0,-gap),Number(p.billing_amount_with_tax??p.project_value??0)];
+ }).sort((a,b)=>Number(b[4]||0)-Number(a[4]||0)).map((row,index)=>[index+1,...row]);
+ const detailRows=active.map(p=>{
+  const actual=p.actual_project_end_date||p.project_end_date||null,expected=p.expected_project_end_date||"",gap=gapDays(expected);
+  let stage=p.billing_done?"Billing completed":actual?"Billing front-ready · pending":gap!==null&&gap<0?"WIP · delayed":"WIP · on time";
+  const billed=Number(p.billing_amount_with_tax??p.project_value??0),received=paid(p.id);
+  return [p.project_code||"—",reportCompany(p),p.project_name||"",stage,expected,actual||"",gap===null?"":gap,stage==="Billing front-ready · pending"&&gap!==null?Math.max(0,-gap):"",billed,received,billed-received];
+ }).map((row,index)=>[index+1,...row]);
+ return {today,active,customers:uniqueCustomers.size,status,billing,collection,gap:billing-collection,agingRows,detailRows};
+}
+function renderAdminPerformanceDashboard(){
+ const stats=$("adminPerformanceStats"),pie=$("adminStatusPie"),aging=$("adminBillingReadyAging");
+ if(!stats||!pie||!isAdmin())return;
+ const d=performanceDashboardData(),items=[
+  ["Total Projects",d.active.length],["Total Customers",d.customers],
+  ["WIP · No Delay",d.status.onTime.length],["WIP · Delayed",d.status.delayed.length],
+  ["Billing Ready · Not Billed",d.status.billingReady.length],
+  ["Total Billing",money(d.billing)],["Verified Payments",money(d.collection)],["Billing vs Payments Gap",money(d.gap)]
+ ];
+ stats.innerHTML=items.map(([label,value])=>'<div class="performance-kpi"><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong></div>').join("");
+
+ // Six separate attention indicators. Counts are based on published, non-deleted projects.
+ const projectsForReport=d.active,quality=[],over20=[],inactive=[],deficit=[],green=[],billingDelay=[];
+ const parseAmount=value=>{
+  if(value===null||value===undefined||String(value).trim()==="")return 0;
+  const n=Number(String(value).replace(/[^0-9.-]/g,""));
+  return Number.isFinite(n)?Math.max(0,n):0;
+ };
+ projectsForReport.forEach(p=>{
+  const m=adminMetrics.find(x=>x.project_id===p.id)||{},delay=delayInfo(p);
+  const qualityFlag=String(p.wip_delay_reason||"").toLowerCase().includes("quality")||
+   String(p.project_execution_remarks||"").toLowerCase().includes("quality");
+  if(qualityFlag)quality.push(p);
+  if(Number(delay.execution.days||0)>20)over20.push(p);
+  if(!!m.inactive_project_amount||!!p.project_hold)inactive.push(p);
+  const deficitAmount=parseAmount(m.payment_deficit);
+  if(deficitAmount>0)deficit.push({project:p,amount:deficitAmount});
+  const billingDays=Math.max(Number(m.billing_delay_days||0),Number(delay.billing.days||0));
+  if(billingDays>0)billingDelay.push({project:p,days:billingDays});
+  const isGreen=!qualityFlag&&!inactive.includes(p)&&Number(delay.execution.days||0)<=0&&
+   Number(delay.billing.days||0)<=0&&Number(delay.payment.days||0)<=0&&
+   Number(m.execution_delay_days||0)<=0&&Number(m.billing_delay_days||0)<=0&&Number(m.payment_delay_days||0)<=0;
+  if(isGreen)green.push(p);
+ });
+ const deficitTotal=deficit.reduce((sum,x)=>sum+x.amount,0);
+ const projectNames=list=>list.slice(0,5).map(p=>'<div><b>'+esc(p.project_code||"—")+'</b> · '+esc(p.project_name||"Unnamed project")+'</div>').join("")+(list.length>5?'<div class="muted">+'+(list.length-5)+' more projects</div>':"");
+ const attentionCards=[
+  {title:"Quality Issues",count:quality.length,sub:"Projects flagged for quality",tone:"critical",details:projectNames(quality)},
+  {title:"Delay Beyond 20 Days",count:over20.length,sub:"Execution delay over 20 days",tone:"critical",details:projectNames(over20)},
+  {title:"Inactive Projects",count:inactive.length,sub:"Marked inactive / on hold",tone:"attention",details:projectNames(inactive)},
+  {title:"Payment Deficit",count:deficit.length,sub:"Total deficit: "+money(deficitTotal),tone:"critical",details:deficit.slice(0,5).map(x=>'<div><b>'+esc(x.project.project_code||"—")+'</b> · '+esc(x.project.project_name||"Unnamed project")+' <strong>'+esc(money(x.amount))+'</strong></div>').join("")+(deficit.length>5?'<div class="muted">+'+(deficit.length-5)+' more projects</div>':"")},
+  {title:"Green · On Time",count:green.length,sub:"No recorded delay or quality issue",tone:"healthy",details:projectNames(green)},
+  {title:"Billing Delay",count:billingDelay.length,sub:"Projects with billing delay",tone:"attention",details:billingDelay.slice(0,5).map(x=>'<div><b>'+esc(x.project.project_code||"—")+'</b> · '+esc(x.project.project_name||"Unnamed project")+' <strong>'+x.days+' days</strong></div>').join("")+(billingDelay.length>5?'<div class="muted">+'+(billingDelay.length-5)+' more projects</div>':"")}
+ ];
+ const highlights=$("adminReportHighlights");
+ if(highlights)highlights.innerHTML=attentionCards.map(x=>'<article class="report-highlight '+x.tone+'"><div class="report-highlight-top"><div><h4>'+esc(x.title)+'</h4><small>'+esc(x.sub)+'</small></div><strong>'+x.count+'</strong></div><div class="report-highlight-details">'+(x.details||'<span class="muted">No projects in this category</span>')+'</div></article>').join("");
+
+ const slices=[
+  {label:"WIP · On time",count:d.status.onTime.length,color:"#23845b"},
+  {label:"WIP · Delayed",count:d.status.delayed.length,color:"#d64a45"},
+  {label:"Billing ready · Pending",count:d.status.billingReady.length,color:"#e0a12b"},
+  {label:"Billing completed",count:d.status.billingDone.length,color:"#3979c5"}
+ ];
+ const total=slices.reduce((n,x)=>n+x.count,0);
+ let cursor=0;const stops=slices.map(x=>{const start=cursor;cursor+=total?x.count/total*100:0;return x.color+" "+start+"% "+cursor+"%";});
+ pie.innerHTML='<div class="performance-pie-layout"><div class="performance-pie" role="img" aria-label="Project status pie chart" style="background:conic-gradient('+(total?stops.join(","):"#e7edf4 0% 100%")+')"></div><div class="performance-legend">'+slices.map(x=>'<div class="performance-legend-item"><span class="performance-legend-label"><i class="performance-dot" style="background:'+x.color+'"></i>'+esc(x.label)+'</span><b>'+x.count+' · '+(total?(x.count/total*100).toFixed(1):"0.0")+'%</b></div>').join("")+'<div class="muted">Total active projects: '+total+'</div></div></div>';
+ const rows=d.agingRows;
+ aging.innerHTML='<h3 style="font-size:27px;margin:20px 0 8px">Billing Front-Ready · Pending Aging</h3><p class="muted">Aging = Today − Expected Project End Date. Overdue days are shown as 0 when the expected date is in the future.</p>'+(rows.length?'<div class="performance-table-wrap"><table class="performance-table"><thead><tr><th>Project ID</th><th>Project</th><th>Expected End Date</th><th>Aging Days</th><th>Billing Amount</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x[0])+'</td><td>'+esc(x[1])+'</td><td>'+esc(x[3]||"—")+'</td><td>'+esc(x[4]===""?"—":x[4])+'</td><td>'+esc(money(x[5]))+'</td></tr>').join("")+'</tbody></table></div>':'<p class="muted">No billing-ready projects are pending.</p>');
+}
+function buildAdminReportData(){
+ const finals=finalReportProjects(),today=new Date().toISOString().slice(0,10);
+ const summaryHeaders=["Company Name","Project ID","CEG Date","Project Name","Project Type","Project Start Date","Expected Project End Date","Actual Project End Date","Project Execution","Project Execution Remarks","Billing Date","Billing Amount with Tax","Payment Date","Payment Amount","Service Details","Execution Delay (Days)","Billing Delay (Days)","Payment Delay (Days)","Delete"];
+ const dashboard=performanceDashboardData();
+ const dashboardRows=[["Metric","Value"],["Report Date",dashboard.today],["Total Active Projects",dashboard.active.length],["Total Customers",dashboard.customers],["WIP · No Delay",dashboard.status.onTime.length],["WIP · Delayed",dashboard.status.delayed.length],["Billing Front-Ready · Not Billed",dashboard.status.billingReady.length],["Billing Completed",dashboard.status.billingDone.length],["Total Billing",dashboard.billing],["Verified Payments",dashboard.collection],["Billing vs Payments Gap",dashboard.gap]];
+ const statusRows=[["Project Status","Project Count","Share"],["WIP · On time",dashboard.status.onTime.length,dashboard.active.length?dashboard.status.onTime.length/dashboard.active.length:0],["WIP · Delayed",dashboard.status.delayed.length,dashboard.active.length?dashboard.status.delayed.length/dashboard.active.length:0],["Billing ready · Pending",dashboard.status.billingReady.length,dashboard.active.length?dashboard.status.billingReady.length/dashboard.active.length:0],["Billing completed",dashboard.status.billingDone.length,dashboard.active.length?dashboard.status.billingDone.length/dashboard.active.length:0]];
+ const aging=[["Sl. No.","Project ID","Project Name","Company","Expected Project End Date","Aging Days","Billing Amount"],...dashboard.agingRows];
+ const detail=[["Sl. No.","Project ID","Company","Project Name","Current Status","Expected Project End Date","Actual Project End Date","Days to Expected End (negative = overdue)","Billing Pending Aging Days","Billing Amount","Verified Payments","Billing vs Payments Gap"],...dashboard.detailRows];
+ return {finals,today,dashboard,dashboardRows,statusRows,aging,detail,summary:reportMasterRows(finals),master:reportMasterRows(finals),analysis:[["Sl. No.","Project ID","Company Name","Project Name","Execution Delay (Days)","Billing Delay (Days)","Payment Delay (Days)","Project Value","Verified Collection","Outstanding","Money Leakage"],...reportAnalysisRows(finals)],cta:[["Sl. No.","Project ID","Company Name","Project Name","CTA Category","Delay Days","Priority","Recommended Admin Action"],...reportCTArows(finals)],companies:[["Company Name","Final Projects","Project Value","Verified Collection","Outstanding","Money Leakage"],...reportCompanyRows(finals)]};
+}
+function setSheetWidths(sheet,widths){sheet["!cols"]=widths.map(w=>({wch:w}));}
+async function downloadAdminExcel(){
+ if(!isAdmin()){alert("Only Admin can download final project reports.");return}
+ const refreshed=await load();if(refreshed===false)return;
+ if(!window.XLSX){alert("Excel library did not load. Refresh the portal and try again.");return}
+ const data=buildAdminReportData(),wb=XLSX.utils.book_new();
+ const add=(name,rows,widths)=>{const ws=XLSX.utils.aoa_to_sheet(rows);setSheetWidths(ws,widths);XLSX.utils.book_append_sheet(wb,ws,name);};
+ add("35-Field Summary",data.summary,Array(37).fill(22));
+ add("35-Field Register",data.master,Array(37).fill(22));
+ add("Project Analysis",data.analysis,[10,22,24,28,18,18,18,18,18,18,18]);
+ add("CTA Follow-up",data.cta,[10,22,24,28,30,14,16,70]);
+ add("Company Summary",data.companies,[28,16,20,20,20,20]);
+ add("Dashboard",data.dashboardRows,[34,24]);
+ add("Status Pie",data.statusRows,[30,18,18]);
+ add("Billing Ready Aging",data.aging,[10,22,28,24,22,16,20]);
+ add("All Project Performance",data.detail,[10,22,24,28,30,22,22,32,24,20,20,24]);
+ wb.Props={Title:"CEG Final Project Report",Subject:"Final-published CEG projects",Author:"Confident Closer",CreatedDate:new Date()};
+ XLSX.writeFile(wb,"CEG-Final-Project-Report-"+data.today+".xlsx");
+ $("adminReportMessage").textContent="Generated "+data.finals.length+" Final Project(s) from the latest saved records on "+data.today+".";
+}
+async function downloadAdminCsv(){
+ if(!isAdmin()){alert("Only Admin can download final project reports.");return}
+ const refreshed=await load();if(refreshed===false)return;
+ const data=buildAdminReportData(),rows=data.summary;
+ const csv=rows.map(r=>r.map(x=>'"'+String(x??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+ const fileURL=window.URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=fileURL;a.download="CEG-Final-Project-Summary-"+data.today+".csv";a.click();window.URL.revokeObjectURL(fileURL);
+ $("adminReportMessage").textContent="Generated CSV summary for "+data.finals.length+" Final Project(s).";
+}
+function renderAdminPublishQueue(){
+ const el=$("adminPublishQueue");if(!el||!isAdmin())return;
+ const pending=projects.filter(p=>p.workflow_stage!=="final"&&!p.deleted_at);
+ el.innerHTML=pending.length?pending.map(p=>`<div class="project"><b>${esc(p.project_code||"Project ID pending")} — ${esc(p.project_name||"Untitled Project")}</b><p>Revision ${Number(p.revision_no||1)} · ${esc(p.project_type||"—")}</p><div class="actions"><button type="button" data-open-client-submission="${esc(p.id)}">Review / Edit</button><button type="button" data-finalize="${esc(p.id)}">Publish & Generate Report</button></div></div>`).join(""):"<p class='muted'>All active projects have been published. No pending projects.</p>";
+}
+function renderAdminReportStats(){
+ const el=$("adminReportStats");if(!el||!isAdmin())return;
+ const finals=finalReportProjects(),value=finals.reduce((sum,p)=>sum+Number(p.billing_amount_with_tax??p.project_value??0),0),collection=finals.reduce((sum,p)=>sum+paid(p.id),0),cta=reportCTArows(finals).length;
+ el.innerHTML='<div class="summary-overview-item"><small>Final Projects</small><strong>'+finals.length+'</strong></div><div class="summary-overview-item"><small>Project Value</small><strong>'+esc(money(value))+'</strong></div><div class="summary-overview-item"><small>Verified Collection</small><strong>'+esc(money(collection))+'</strong></div><div class="summary-overview-item"><small>Open CTA Items</small><strong>'+cta+'</strong></div>';
+ renderAdminPerformanceDashboard();
+}
+
+
+$("loginBtn").onclick=login;
+$("passwordModeBtn").onclick=()=>setLoginMode("password");
+$("whatsappModeBtn").onclick=()=>setLoginMode("whatsapp");
+$("sendWhatsAppOtpBtn").onclick=sendWhatsAppOtp;
+$("verifyWhatsAppOtpBtn").onclick=verifyWhatsAppOtp;
+$("signupBtn").onclick=signup;
+$("logoutBtn").onclick=logout;
+$("saveAdminTracking").onclick=saveAdminTracking;
+$("trackingProject").onchange=()=>{
+ const p=projects.find(x=>x.id===$("trackingProject").value)||{};
+ const t=adminTracking.find(x=>x.project_id===$("trackingProject").value)||{};
+ $("revProjectName").value=p.project_name||"";
+ $("revProjectType").value=p.project_type||"";
+ $("revProjectStart").value=p.project_start_date||"";
+  refreshExpectedDate("revProjectStart","revExpectedProjectEnd",p.expected_project_end_date||"");
+ $("revProjectEnd").value=p.material_delivered_date||p.actual_project_end_date||p.project_end_date||"";
+ $("revProjectHold").value=String(!!p.project_hold);
+ $("revWipReason").value=p.wip_delay_reason||"";
+  $("revProjectExecutionRemarks").value=p.project_execution_remarks||"";
+ $("revBillingDone").value=String(!!p.billing_done);
+ $("revBillingDate").value=p.billing_date||"";
+ $("revBillingAmount").value=p.billing_amount_with_tax??p.project_value??"";
+ $("revMaterialDispatch").value=p.material_dispatch_date||"";
+ $("revMaterialDelivered").value=p.material_delivered_date||"";
+ $("revBillingDelayReason").value=p.billing_delay_reason||"";
+ $("revClientRemarks").value=p.client_remarks||"";
+ if($("revMaterialDelivered").value) syncMaterialDateChain("revMaterialDelivered");
+ $("editProjectDelayReason").value=t.project_delay_reason||"";
+ $("editBillingDelayReason").value=t.billing_delay_reason||"";
+ $("editPaymentDelayReason").value=t.payment_delay_reason||"";
+ $("editCegDesigned").value=(adminMetrics.find(x=>x.project_id===$("trackingProject").value)||{}).ceg_service_designed||"";
+};
+$("closeAdminProjectDetail").onclick=()=>$("adminProjectDetail").classList.add("hidden");
+$("saveClient").onclick=addClient;
+$("saveProject").onclick=addProject;
+$("publishClientProjectBtn").onclick=()=>{if(adminEditingClientProjectId)saveClientSubmittedProject(true);};
+ document.addEventListener("input",e=>{const el=e.target;if(!el.dataset.dateRole)return;const suffix=el.dataset.dateSuffix||"";syncMaterialDateChain(el.id,suffix);});
+ document.addEventListener("change",e=>{const el=e.target;if(!el.dataset.dateRole)return;const suffix=el.dataset.dateSuffix||"";syncMaterialDateChain(el.id,suffix);});
+  // Keep saved expected-end-date selections intact when the field receives focus.
+ document.addEventListener("input",e=>{const start=e.target.closest("[data-start-for]");if(start)refreshExpectedDate(start.id,start.dataset.startFor,"");});
+ document.addEventListener("change",e=>{const start=e.target.closest("[data-start-for]");if(start)refreshExpectedDate(start.id,start.dataset.startFor,"");});
+ $("revProjectStart").addEventListener("input",()=>refreshExpectedDate("revProjectStart","revExpectedProjectEnd",""));
+ $("revProjectStart").addEventListener("change",()=>refreshExpectedDate("revProjectStart","revExpectedProjectEnd",""));
+ ["projectApproxValue","projectEnd","expectedProjectEnd","materialDispatch","materialDelivered","billingDate","projectPaymentDate","inactiveProjectAmount"].forEach(id=>{const el=$(id);if(el){el.addEventListener("input",refreshProjectAdminMetricPreview);el.addEventListener("change",refreshProjectAdminMetricPreview);}});
+function exportCSV(){
+ const rows=[["Project","Client","Value","Verified","Outstanding"]];
+ projects.forEach(p=>{
+  const c=clients.find(x=>x.id===p.client_id),v=Number(p.project_value||0),got=paid(p.id);
+  rows.push([p.project_name,c?.client_name||"",v,got,v-got]);
+ });
+ const csv=rows.map(r=>r.map(x=>'"'+String(x??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+ const fileURL=window.URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=fileURL;a.download="CEG-payment-report.csv";a.click();
+ window.URL.revokeObjectURL(fileURL);
+}
+
+$("savePayment").onclick=addPayment;
+$("refreshBtn").onclick=load;
+$("exportBtn").onclick=exportCSV;
+$("downloadAdminExcelBtn").onclick=downloadAdminExcel;
+$("downloadAdminCsvBtn").onclick=downloadAdminCsv;
+
+["recordSearch","filterCompany","filterClient","filterCategory","filterProjectType","filterHold"].forEach(id=>$(id).addEventListener("input",renderRecords));
+$("paymentDate").value=new Date().toISOString().slice(0,10);
+
+function switchAdminWorkspaceTab(target){
+ const allowed=["adminSubmissionsPanel","adminSummaryPanel","adminRevisionPanel","adminReportsPanel"];
+ if(!allowed.includes(target))return false;
+ const workspace=$("adminClientWorkspace");
+ if(!workspace)return false;
+ const buttons=workspace.querySelectorAll("button[data-admin-tab]");
+ buttons.forEach(button=>{
+  const active=button.getAttribute("data-admin-tab")===target;
+  button.classList.toggle("active",active);
+  button.setAttribute("aria-selected",active?"true":"false");
+ });
+ allowed.forEach(id=>{
+  const panel=$(id);
+  if(panel)panel.classList.toggle("hidden",id!==target);
+ });
+ try{
+  if(target==="adminSummaryPanel")renderAdminProjectSummary();
+  if(target==="adminRevisionPanel")renderAdminRevisionList();
+  if(target==="adminReportsPanel"){renderAdminPublishQueue();renderAdminReportStats();}
+ }catch(error){
+  console.error("Admin tab content error:",error);
+  const panel=$(target);
+  if(panel){
+   let note=panel.querySelector(".admin-tab-error");
+   if(!note){note=document.createElement("p");note.className="notice admin-tab-error";panel.prepend(note);}
+   note.textContent="This section opened, but its data could not load. Refresh the page and try again.";
+  }
+ }
+ return true;
+}
+window.switchAdminWorkspaceTab=switchAdminWorkspaceTab;
+
+// One delegated click handler for all Admin workspace tabs.
+// Avoid duplicate pointerup/click handlers, which can suppress or double-fire
+// activation on mobile browsers and embedded webviews.
+const adminWorkspaceTabs=$("adminClientWorkspace")?.querySelector(".admin-workspace-tabs");
+if(adminWorkspaceTabs){
+ adminWorkspaceTabs.addEventListener("click",event=>{
+  const button=event.target.closest("button[data-admin-tab]");
+  if(!button||!adminWorkspaceTabs.contains(button))return;
+  event.preventDefault();
+  switchAdminWorkspaceTab(button.dataset.adminTab);
+ });
+}
+document.addEventListener("click",e=>{
+ const completion=e.target.closest("[data-complete-project]");if(completion){openCustomerCompletionProject(completion.dataset.completeProject);return;}
+ const clientTab=e.target.closest("[data-client-tab]");
+ if(clientTab){
+  const target=clientTab.dataset.clientTab;
+  document.querySelectorAll(".client-project-tab").forEach(section=>section.classList.toggle("hidden",section.id!==target));
+  document.querySelectorAll("[data-client-tab]").forEach(button=>button.classList.toggle("active",button===clientTab));
+ }
+ const companyPick=e.target.closest("[data-client-company]");
+ if(companyPick){activeCompanyId=companyPick.dataset.clientCompany;renderAdminClientSidebar();$("filterCompany").value="";renderRecords();}
+ const submitted=e.target.closest("[data-open-client-submission]");if(submitted)openClientSubmittedProject(submitted.dataset.openClientSubmission);
+  const revisionEdit=e.target.closest("[data-edit-admin-revision]");
+  if(revisionEdit){
+   if(!adminProjectFormOriginalParent)adminProjectFormOriginalParent=$("projectForm").parentElement;
+   const revisionTable=$("adminRevisionPanel").querySelector(".table-wrap");
+   if(revisionTable)revisionTable.before($("projectForm"));else $("adminRevisionPanel").prepend($("projectForm"));
+   switchAdminWorkspaceTab("adminRevisionPanel");
+   openClientSubmittedProject(revisionEdit.dataset.editAdminRevision);
+  }
+ const del=e.target.closest("[data-delete-client-project]");if(del)deleteClientProject(del.dataset.deleteClientProject);
+ const gen=e.target.closest("#generateProjectCodeBtn");if(gen)generateProjectId();const override=e.target.closest("#overrideProjectCodeBtn");if(override)toggleProjectCodeOverride();
+ const t=e.target.closest("[data-toggle]");if(t){$(t.dataset.toggle).classList.toggle("hidden");if(t.dataset.toggle==="projectForm"&&!adminEditingClientProjectId){$("projectCegDate").value=new Date().toISOString().slice(0,10);$("projectClientNameDisplay").value=companies.find(x=>x.id===clients[0]?.company_id)?.company_name||"";$("projectCodeInput").value="";$("projectCodeInput").readOnly=true;$("overrideProjectCodeBtn").classList.toggle("hidden",!isAdmin());$("overrideProjectCodeBtn").textContent="Edit ID";$("projectCodeOverrideNote").classList.add("hidden");generateProjectId();}}
+ const c=e.target.closest("[data-close]");if(c){if(c.dataset.close==="projectForm"&&adminEditingClientProjectId){closeAdminProjectEditor();}else $(c.dataset.close).classList.add("hidden");if(c.dataset.close==="adminTrackingForm"){adminClientEditProjectId=null;$("trackingProjectLabel").classList.remove("hidden");$("trackingProject").classList.remove("hidden");$("adminTrackingForm").querySelector("h3").textContent="Add Revision (Admin)";$("saveAdminTracking").textContent="Save Revision";}}
+ const v=e.target.closest("[data-verify]");if(v)verify(v.dataset.verify,v.dataset.status);
+ const clientEdit=e.target.closest("[data-edit-client-project]");if(clientEdit){const id=clientEdit.dataset.editClientProject;const p=projects.find(x=>x.id===id);if(!p){alert("Client project not found. Refresh and try again.");return}adminClientEditProjectId=id;if(![...$("trackingProject").options].some(o=>o.value===id))$("trackingProject").add(new Option((p.project_code||"")+" — "+p.project_name,id));$("trackingProject").value=id;$("trackingProject").dispatchEvent(new Event("change"));$("trackingProjectLabel").classList.add("hidden");$("trackingProject").classList.add("hidden");$("adminTrackingForm").querySelector("h3").textContent="Edit Client Submitted Project";$("saveAdminTracking").textContent="Save Project Changes";$("adminProjectDetail").classList.add("hidden");$("adminTrackingForm").classList.remove("hidden");$("adminTrackingForm").scrollIntoView({behavior:"smooth",block:"start"});}
+ const rev=e.target.closest("[data-revise]");if(rev){adminClientEditProjectId=null;$("trackingProjectLabel").classList.remove("hidden");$("trackingProject").classList.remove("hidden");$("adminTrackingForm").querySelector("h3").textContent="Add Revision (Admin)";$("saveAdminTracking").textContent="Save Revision";$("trackingProject").value=rev.dataset.revise;$("trackingProject").dispatchEvent(new Event("change"));$("adminProjectDetail").classList.add("hidden");$("adminTrackingForm").classList.remove("hidden");$("adminTrackingForm").scrollIntoView({behavior:"smooth",block:"start"});}
+ const openProject=e.target.closest("[data-open-project]");if(openProject)openAdminProject(openProject.dataset.openProject);
+ const editProject=e.target.closest("[data-edit-project]");if(editProject){$("trackingProject").value=editProject.dataset.editProject;$("trackingProject").dispatchEvent(new Event("change"));$("adminProjectDetail").classList.add("hidden");$("adminTrackingForm").classList.remove("hidden");$("adminTrackingForm").scrollIntoView({behavior:"smooth",block:"start"});}
+ const fin=e.target.closest("[data-finalize]");if(fin)finalizeProject(fin.dataset.finalize);
+});
+db.auth.onAuthStateChange((event,session)=>{if(session?.user)setTimeout(start,0)});
+start();
+let lastAgingRefreshDate=new Date().toDateString();
+setInterval(()=>{
+ const currentDate=new Date().toDateString();
+ if(currentDate!==lastAgingRefreshDate){
+  lastAgingRefreshDate=currentDate;
+  if(!$("app").classList.contains("hidden"))render();
+ }
+},60000);
+</script>
+</body>
+  </html>
+  
