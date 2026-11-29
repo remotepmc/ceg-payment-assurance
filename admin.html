@@ -131,7 +131,7 @@ body.admin-view #app > :not(.row):not(#adminClientWorkspace){display:none!import
 </section>
 
 <section id="app" class="hidden">
-<div class="row"><h3 id="welcome">Dashboard</h3><button id="logoutBtn" class="secondary">Logout</button></div>
+<div class="row"><h3 id="welcome">Dashboard</h3><div class="actions"><button type="button" id="adminProjectCreationShortcut" class="hidden">Project Creation</button><button id="logoutBtn" class="secondary">Logout</button></div></div>
 <p id="roleText" class="muted"></p>
 <div class="dashboard-intro"><h3 id="dashboardTitle">Your workspace</h3><p id="dashboardDescription">Manage your projects and updates.</p><span id="rolePill" class="role-pill">Secure workspace</span></div>
 <section id="summaryPanel" class="panel">
@@ -464,6 +464,7 @@ function start(){
  $("headerSubtitle").textContent=isAdmin()?"Admin workspace · Project and payment control":"Client portal · Your projects and payment updates";
  await load();
  if(isAdmin()){
+  $("adminProjectCreationShortcut").classList.remove("hidden");
   $("adminClientWorkspace").classList.remove("hidden");
   $("adminProjectFormHost").appendChild($("projectForm"));
   switchAdminWorkspaceTab("adminProjectCreationPanel");
@@ -1402,6 +1403,7 @@ $("sendWhatsAppOtpBtn").onclick=sendWhatsAppOtp;
 $("verifyWhatsAppOtpBtn").onclick=verifyWhatsAppOtp;
 $("signupBtn").onclick=signup;
 $("logoutBtn").onclick=logout;
+$("adminProjectCreationShortcut").onclick=()=>{if(!isAdmin())return;const workspace=$("adminClientWorkspace");workspace.classList.remove("hidden");switchAdminWorkspaceTab("adminProjectCreationPanel");workspace.scrollIntoView({behavior:"smooth",block:"start"});};
 $("saveAdminTracking").onclick=saveAdminTracking;
 $("trackingProject").onchange=()=>{
  const p=projects.find(x=>x.id===$("trackingProject").value)||{};
