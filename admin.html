@@ -235,6 +235,7 @@ body.admin-view #app > :not(.row):not(#adminClientWorkspace){display:none!import
 <div class="form-section"><h4>Add Project · 35 Fields</h4>
 <label>Project ID *</label><div class="actions"><input id="projectCodeInput" readonly placeholder="Generating Project ID…" aria-label="Project ID"><button type="button" id="overrideProjectCodeBtn" class="secondary admin-only-field">Edit ID</button></div><p id="projectCodeOverrideNote" class="muted admin-only-field hidden">Manual ID override is enabled. Use a unique CEG ID.</p>
 <div id="projectClientAdminOnly"><label>Client Name</label><select id="projectClient"></select></div>
+<div class="client-only-project-field"><label>Customer Name</label><input id="projectCustomerNameDisplay" readonly></div>
 <div class="client-only-project-field"><label>1. Company Name</label><input id="projectClientNameDisplay" readonly></div>
 <label>2. CEG Date *</label><input id="projectCegDate" type="date" required>
 <label>3. Project Name *</label><input id="projectName" placeholder="Enter project name">
@@ -1029,6 +1030,7 @@ function render(){
  updateCreationCompany();
  $("projectClient").innerHTML=clients.map(c=>'<option value="'+c.id+'">'+esc(c.client_name)+'</option>').join("");
  $("projectClient").value=clients[0]?.id||"";
+ $("projectCustomerNameDisplay").value=clients[0]?.client_name||"";
  $("projectClientNameDisplay").value=companies.find(x=>x.id===clients[0]?.company_id)?.company_name||"";
  $("projectCegDate").value=new Date().toISOString().slice(0,10);
  $("paymentProject").innerHTML=projects.map(p=>'<option value="'+p.id+'">'+esc((p.project_code||"")+ " — "+p.project_name)+'</option>').join("");
