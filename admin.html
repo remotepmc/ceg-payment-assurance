@@ -143,12 +143,29 @@ body.admin-view #app > :not(.row):not(#adminClientWorkspace){display:none!import
 
 <section id="adminClientWorkspace" class="panel hidden">
 <div class="client-tabbar admin-workspace-tabs">
- <button type="button" class="client-tab active" data-admin-tab="adminSubmissionsPanel" aria-controls="adminSubmissionsPanel" aria-selected="true">Client Submissions</button>
+ <button type="button" class="client-tab active" data-admin-tab="adminProjectCreationPanel" aria-controls="adminProjectCreationPanel" aria-selected="true">Project Creation</button>
+ <button type="button" class="client-tab" data-admin-tab="adminSubmissionsPanel" aria-controls="adminSubmissionsPanel" aria-selected="false">Client Submissions</button>
  <button type="button" class="client-tab" data-admin-tab="adminSummaryPanel" aria-controls="adminSummaryPanel" aria-selected="false">Summary</button>
  <button type="button" class="client-tab" data-admin-tab="adminRevisionPanel" aria-controls="adminRevisionPanel" aria-selected="false">Revision</button>
  <button type="button" class="client-tab" data-admin-tab="adminReportsPanel" aria-controls="adminReportsPanel" aria-selected="false">Reports</button>
 </div>
-<section id="adminSubmissionsPanel" class="client-project-tab">
+<section id="adminProjectCreationPanel" class="client-project-tab">
+ <h3>Project Creation</h3>
+ <p class="muted">Admin completes the initial seven project identifiers. The customer can fill the remaining project details after generation.</p>
+ <div class="form-section">
+  <label>Project ID</label><input id="creationProjectCode" readonly placeholder="Generated when you create the project">
+  <label>Customer Name *</label><select id="creationClient"><option value="">Select customer</option></select>
+  <label>Company Name</label><input id="creationCompanyName" readonly placeholder="Linked to selected customer">
+  <label>Project ID Date *</label><input id="creationCegDate" type="date">
+  <label>Project Details *</label><input id="creationProjectName" placeholder="Enter project details">
+  <label>Location</label><textarea id="creationProjectLocation" placeholder="Enter project location"></textarea>
+  <label>Project Mapping *</label><select id="creationProjectType"><option value="">Select project mapping</option><option>Civil - Footing and Plinth</option><option>Civil - Structure upto Slab</option><option>Civil - Slab</option><option>Civil - Brick work super structure</option><option>Civil - Plastering Tiles</option><option>Civil - Door Window Gril Glass</option><option>Civil - MEP</option><option>Civil - Pain and Finish</option><option>Interior - plywood work</option><option>Interior - lamination</option><option>Interior - hardware fitting</option><option>Materials Supply</option><option>Design Drawing</option><option>Skill Training</option><option>Others</option></select>
+  <button type="button" id="generateAdminProjectBtn">Generate Project</button>
+  <p id="projectCreationMessage" class="notice" aria-live="polite"></p>
+ </div>
+ <h4>Projects Awaiting Customer Completion</h4><div id="adminAwaitingCustomerList"><p class="muted">No projects awaiting customer completion.</p></div>
+</section>
+<section id="adminSubmissionsPanel" class="client-project-tab hidden">
  <h3>Client Submissions</h3>
  <p class="muted">Open a client-submitted Project ID to review and edit the original filled project template. Changes stay on the same project record.</p>
  <div id="adminSubmissionList"></div>
@@ -448,6 +465,7 @@ function start(){
  if(isAdmin()){
   $("adminClientWorkspace").classList.remove("hidden");
   $("adminProjectFormHost").appendChild($("projectForm"));
+  switchAdminWorkspaceTab("adminProjectCreationPanel");
   renderAdminClientSubmissions();
  }else{
   $("adminClientWorkspace").classList.add("hidden");
@@ -583,7 +601,7 @@ function renderAdminClientSubmissions(){
  if(!isAdmin())return;
  const submitted=projects.filter(p=>{
   const client=clients.find(c=>c.id===p.client_id);
-  return !!client?.user_id&&p.created_by===client.user_id&&!p.deleted_at;
+  return !!client?.user_id&&!!p.project_start_date&&!p.deleted_at&&p.workflow_stage!=="final";
  }).sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||"")));
  $("adminSubmissionList").innerHTML=submitted.length?submitted.map(p=>{
   const client=clients.find(c=>c.id===p.client_id)||{};
@@ -598,6 +616,40 @@ function projectSummaryHeaderHtml(includeEdit=false){
 }
 function projectSummaryDataRow(p,serialNo=1){const row=reportMasterRows([p])[1]||Array(37).fill("");row[0]=serialNo;return row;}
 function projectSummaryCellsHtml(p,serialNo=1){return projectSummaryDataRow(p,serialNo).map((v,i)=>i===36?'<td><div class="summary-remarks" title="'+esc(v==null?"":v)+'">'+esc(v==null||v===""?"—":v)+'</div></td>':'<td>'+esc(v==null||v===""?"—":v)+'</td>').join("");}
+function renderAdminAwaitingCustomerProjects(){
+ if(!isAdmin())return;
+ const el=$("adminAwaitingCustomerList");if(!el)return;
+ const rows=projects.filter(p=>!p.deleted_at&&p.workflow_stage!=="final"&&!p.project_start_date);
+ el.innerHTML=rows.length?rows.map(p=>{
+  const c=clients.find(x=>x.id===p.client_id)||{};
+  return '<article class="project"><b>'+esc(p.project_code||"—")+' — '+esc(p.project_name||"Project")+'</b><p>Customer: '+esc(c.client_name||"—")+'</p><span class="status yellow">Awaiting customer completion</span></article>';
+ }).join(""):'<p class="muted">No projects awaiting customer completion.</p>';
+}
+async function createAdminProject(){
+ if(!isAdmin()){alert("Only Admin can create projects.");return;}
+ const btn=$("generateAdminProjectBtn"),clientId=$("creationClient").value,name=$("creationProjectName").value.trim(),type=$("creationProjectType").value,cegDate=$("creationCegDate").value;
+ if(!clientId||!clients.some(c=>c.id===clientId)||!name||!type||!cegDate){alert("Select a customer and complete Project ID Date, Project Details and Project Mapping.");return;}
+ btn.disabled=true;btn.textContent="Generating…";
+ try{
+  const {data:generated,error:genError}=await db.rpc("generate_project_code",{p_project_name:"Project"});
+  if(genError||!generated)throw new Error(genError?.message||"Project ID generation failed.");
+  const digits=String(generated).match(/\\d+/g)?.join("")||"";
+  if(!digits)throw new Error("The existing Project ID generator returned an invalid ID.");
+  const projectCode="CEG"+digits.padStart(4,"0");
+  const payload={client_id:clientId,project_code:projectCode,ceg_date:cegDate,project_name:name,project_location:$("creationProjectLocation").value.trim()||null,project_type:type,status:"active",workflow_stage:"revision",revision_no:1,created_by:user.id,project_hold:false,billing_done:false};
+  const {data,error}=await db.from("projects").insert(payload).select("*").single();
+  if(error)throw error;
+  $("creationProjectCode").value=data.project_code||projectCode;
+  $("projectCreationMessage").textContent="Project generated and added to the selected customer’s Add Project area.";
+  $("creationProjectName").value="";$("creationProjectLocation").value="";$("creationProjectType").value="";$("creationCegDate").value=new Date().toISOString().slice(0,10);
+  await load();renderAdminAwaitingCustomerProjects();
+ }catch(error){alert("Project creation failed: "+(error?.message||"Unknown error."));}
+ finally{btn.disabled=false;btn.textContent="Generate Project";}
+}
+function updateCreationCompany(){
+ const client=clients.find(c=>c.id===$("creationClient").value);
+ $("creationCompanyName").value=client?(companies.find(x=>x.id===client.company_id)?.company_name||""):"";
+}
 function renderAdminProjectSummary(){
  if(!isAdmin())return;
  const body=$("adminProjectSummaryRows"),head=$("adminProjectSummaryHead");if(!body||!head)return;
@@ -1325,7 +1377,7 @@ async function downloadAdminCsv(){
 }
 function renderAdminPublishQueue(){
  const el=$("adminPublishQueue");if(!el||!isAdmin())return;
- const pending=projects.filter(p=>p.workflow_stage!=="final"&&!p.deleted_at);
+ const pending=projects.filter(p=>p.workflow_stage!=="final"&&!p.deleted_at&&p.project_start_date);
  el.innerHTML=pending.length?pending.map(p=>`<div class="project"><b>${esc(p.project_code||"Project ID pending")} — ${esc(p.project_name||"Untitled Project")}</b><p>Revision ${Number(p.revision_no||1)} · ${esc(p.project_type||"—")}</p><div class="actions"><button type="button" data-open-client-submission="${esc(p.id)}">Review / Edit</button><button type="button" data-finalize="${esc(p.id)}">Publish & Generate Report</button></div></div>`).join(""):"<p class='muted'>All active projects have been published. No pending projects.</p>";
 }
 function renderAdminReportStats(){
@@ -1370,6 +1422,8 @@ $("trackingProject").onchange=()=>{
 };
 $("closeAdminProjectDetail").onclick=()=>$("adminProjectDetail").classList.add("hidden");
 $("saveClient").onclick=addClient;
+$("creationClient").onchange=updateCreationCompany;
+$("generateAdminProjectBtn").onclick=createAdminProject;
 $("saveProject").onclick=addProject;
 $("publishClientProjectBtn").onclick=()=>{if(adminEditingClientProjectId)saveClientSubmittedProject(true);};
  document.addEventListener("input",e=>{const el=e.target;if(!el.dataset.dateRole)return;const suffix=el.dataset.dateSuffix||"";syncMaterialDateChain(el.id,suffix);});
@@ -1403,7 +1457,7 @@ $("downloadAdminCsvBtn").onclick=downloadAdminCsv;
 $("paymentDate").value=new Date().toISOString().slice(0,10);
 
 function switchAdminWorkspaceTab(target){
- const allowed=["adminSubmissionsPanel","adminSummaryPanel","adminRevisionPanel","adminReportsPanel"];
+ const allowed=["adminProjectCreationPanel","adminSubmissionsPanel","adminSummaryPanel","adminRevisionPanel","adminReportsPanel"];
  if(!allowed.includes(target))return false;
  const workspace=$("adminClientWorkspace");
  if(!workspace)return false;
@@ -1418,6 +1472,7 @@ function switchAdminWorkspaceTab(target){
   if(panel)panel.classList.toggle("hidden",id!==target);
  });
  try{
+  if(target==="adminProjectCreationPanel")renderAdminAwaitingCustomerProjects();
   if(target==="adminSummaryPanel")renderAdminProjectSummary();
   if(target==="adminRevisionPanel")renderAdminRevisionList();
   if(target==="adminReportsPanel"){renderAdminPublishQueue();renderAdminReportStats();}
