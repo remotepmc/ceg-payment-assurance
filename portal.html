@@ -469,6 +469,7 @@ function start(){
  const {data,error}=await db.from("profiles").select("id,full_name,role").eq("id",u.id).single();
  if(error){$("message").textContent="Profile error: "+error.message;return}
  profile=data;
+ if(profile.role==="admin"){location.replace("./admin.html");return}
  $("auth").classList.add("hidden");
  $("app").classList.remove("hidden");
  $("welcome").textContent=isAdmin()?"Welcome Admin":"Welcome Client";
