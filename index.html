@@ -324,7 +324,7 @@ body.admin-view #app > :not(.row):not(#adminClientWorkspace){display:none!import
   <button type="button" class="client-tab active" data-client-tab="resubmitProjectTab">Resubmit Project</button>
   <button type="button" id="finalProjectTabBtn" class="client-tab hidden" data-client-tab="finalProjectTab">Final Project</button>
  </div>
- <section id="resubmitProjectTab" class="client-project-tab"><h3>Resubmit Project</h3><div id="clientResubmitProjects"></div></section>
+ <section id="resubmitProjectTab" class="client-project-tab"><h3>My Projects · Complete Details</h3><p class="muted">Projects created by Admin appear here. Complete the remaining details to submit them for Admin review.</p><div id="clientResubmitProjects"></div></section>
  <section id="finalProjectTab" class="client-project-tab hidden"><h3>Final Project</h3><div id="clientFinalProjects"></div></section>
 </div>
 <section id="paymentHistorySection"><h3>Payment History</h3><div id="history"></div></section>
@@ -352,7 +352,7 @@ const SUPABASE_URL="https://wcsnpazppvuwyzohxxpx.supabase.co";
 const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Indj c25wYXpwcHZ1d3l6b2h4eHB4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUzOTc2MDgsImV4cCI6MjExMDk3MzYwOH0.kuS5I3OsPdkX9QsjznWVzaXnAiSZdmau8NmXN4tUpdI".replace(" ","");
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
-let user=null,profile=null,clients=[],projects=[],payments=[],companies=[],adminTracking=[],adminMetrics=[],projectRevisions=[],activeCompanyId="",adminClientEditProjectId=null,adminEditingClientProjectId=null;
+let user=null,profile=null,clients=[],projects=[],payments=[],companies=[],adminTracking=[],adminMetrics=[],projectRevisions=[],activeCompanyId="",adminClientEditProjectId=null,adminEditingClientProjectId=null,clientCompletingProjectId=null;
 let adminProjectFormOriginalParent=null;
 const isAdmin=()=>profile?.role==="admin";
 const money=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
@@ -618,7 +618,7 @@ function closeAdminProjectEditor(){
  if(adminProjectFormOriginalParent){adminProjectFormOriginalParent.appendChild($("projectForm"));adminProjectFormOriginalParent=null;}
  $("projectForm").querySelector("h3").textContent="Add Project";
  resetClientProjectForm();
- $("saveProject").textContent="Save Project";$("saveProject").classList.remove("hidden");
+ $("saveProject").textContent=clientCompletingProjectId?"Submit Completed Project":"Save Project";$("saveProject").classList.remove("hidden");
  $("projectCodePreview").classList.add("hidden");$("projectCodePreview").dataset.projectCode="";$("projectCodeInput").value="";$("projectCodeInput").readOnly=true;$("overrideProjectCodeBtn").classList.add("hidden");$("overrideProjectCodeBtn").textContent="Edit ID";$("projectCodeOverrideNote").classList.add("hidden");$("generateProjectCodeBtn").disabled=false;$("generateProjectCodeBtn").textContent="Regenerate Project ID";
  $("projectClientAdminOnly").classList.remove("hidden");
  $("publishClientProjectBtn").classList.add("hidden");
@@ -932,8 +932,8 @@ function render(){
  const pendingProjects=projects.filter(p=>p.workflow_stage!=="final");
  const finalProjects=projects.filter(p=>p.workflow_stage==="final");
  const clientUserIds=new Set(clients.map(c=>c.user_id).filter(Boolean));
- const clientSubmittedProjects=isAdmin()?pendingProjects.filter(p=>p.created_by&&clientUserIds.has(p.created_by)):[];
- const adminCreatedPendingProjects=pendingProjects.filter(p=>!clientSubmittedProjects.some(cp=>cp.id===p.id));
+ const clientSubmittedProjects=isAdmin()?pendingProjects.filter(p=>!!p.project_start_date&&(p.created_by&&clientUserIds.has(p.created_by)||clients.some(c=>c.id===p.client_id&&c.user_id))):[];
+ const adminCreatedPendingProjects=pendingProjects.filter(p=>!!p.project_start_date&&!clientSubmittedProjects.some(cp=>cp.id===p.id));
  $("clientSubmittedRevisionProjects").innerHTML=clientSubmittedProjects.length?clientSubmittedProjects.map(p=>"<div class=\"project\"><p><span class=\"status yellow\">CLIENT SUBMITTED · WAITING FOR ADMIN REVIEW</span></p><p><b>Project ID:</b> "+esc(p.id)+"</p>"+renderProjectCard(p)+"</div>").join(""):"<p class='muted'>No client-submitted projects awaiting Admin review.</p>";
  const pendingMarkup=adminCreatedPendingProjects.length?adminCreatedPendingProjects.map(renderProjectCard).join(""):"<p class='muted'>No Admin-created projects awaiting review.</p>";
  const finalMarkup=finalProjects.length?finalProjects.map(renderProjectCard).join(""):"<p class='muted'>No final projects approved yet.</p>";
@@ -942,7 +942,7 @@ function render(){
  $("adminProjectLists").classList.toggle("hidden",!isAdmin());
  $("clientProjectTabs").classList.toggle("hidden",isAdmin());
  const clientPendingProjects=projects.filter(p=>p.workflow_stage!=="final");
- $("clientResubmitProjects").innerHTML=clientPendingProjects.length?clientPendingProjects.map(p=>{const submittedDate=String(p.created_at||"").slice(0,10);return `<div class="project"><b>${esc(p.project_code||"Project ID pending")} — ${esc(p.project_name||"Untitled Project")}</b><p><span class="status yellow">Submitted · Awaiting Admin Approval</span></p><p>Revision: ${Number(p.revision_no||1)} | Type: ${esc(p.project_type||"—")}</p><p>Start: ${esc(p.project_start_date||"—")} | Expected End: ${esc(p.expected_project_end_date||"—")}</p>${p.client_remarks?`<p><b>Your Remarks:</b> ${esc(p.client_remarks)}</p>`:""}<p class="muted">This is your submitted project copy. Admin review status will update here.</p></div>`}).join(""):"<p class='muted'>No projects awaiting Admin review.</p>";
+ $("clientResubmitProjects").innerHTML=clientPendingProjects.length?clientPendingProjects.map(p=>{const ready=!!p.project_start_date;return `<div class="project"><b>${esc(p.project_code||"Project ID pending")} — ${esc(p.project_name||"Untitled Project")}</b><p><span class="status ${ready?"yellow":"neutral"}">${ready?"Submitted · Awaiting Admin Review":"Ready for Your Details"}</span></p><p>Customer: ${esc(clients.find(c=>c.id===p.client_id)?.client_name||"")} | Type: ${esc(p.project_type||"—")}</p>${ready?`<p>Start: ${esc(p.project_start_date||"—")} | Expected End: ${esc(p.expected_project_end_date||"—")}</p><p class="muted">Your details have been submitted. Admin review status will update here.</p>`:`<p class="muted">Complete the remaining project details to begin.</p><button type="button" data-complete-project="${esc(p.id)}">Complete Project</button>`}</div>`}).join(""):"<p class='muted'>No projects assigned by Admin yet.</p>";
  $("clientFinalProjects").innerHTML=finalMarkup;
  $("finalProjectTabBtn").classList.toggle("hidden",finalProjects.length===0);
  if(!finalProjects.length){$("finalProjectTab").classList.add("hidden");$("resubmitProjectTab").classList.remove("hidden");document.querySelectorAll("[data-client-tab]").forEach(b=>b.classList.toggle("active",b.dataset.clientTab==="resubmitProjectTab"));}
@@ -963,7 +963,8 @@ function render(){
  $("paymentForm").querySelector("h3").textContent="Record Payment";
  $("adminClientListSection").classList.toggle("hidden",!admin);
  $("projectClientAdminOnly").classList.toggle("hidden",!admin);
- $("addProjectBtn").disabled=!isAdmin()&&clients.length===0;
+ $("addProjectBtn").disabled=true;
+ $("addProjectBtn").classList.toggle("hidden",!isAdmin());
  $("addProjectBtn").textContent="+ Add Project";
  $("projectLockNote").classList.toggle("hidden",isAdmin()||clients.length>0);
  $("saveProject").textContent="Save Project";
@@ -1003,7 +1004,62 @@ async function addClient(){
  alert("Entry saved successfully. Add Project is now available.");
  hideForms();await load();
 }
+function openCustomerCompletionProject(projectId){
+ if(isAdmin())return;
+ const p=projects.find(x=>x.id===projectId);
+ if(!p||p.project_start_date){alert("This project is not waiting for customer completion.");return;}
+ clientCompletingProjectId=projectId;
+ const c=clients.find(x=>x.id===p.client_id)||{};
+ $("projectForm").querySelector("h3").textContent="Complete Project · "+(p.project_code||"");
+ $("projectForm").querySelector(".form-section h4").textContent="Customer Details";
+ $("projectCodeInput").value=p.project_code||"";$("projectCodeInput").readOnly=true;
+ $("projectClientAdminOnly").classList.add("hidden");
+ $("projectClientNameDisplay").value=companies.find(x=>x.id===c.company_id)?.company_name||c.client_name||"";
+ $("projectCegDate").value=p.ceg_date||"";
+ $("projectName").value=p.project_name||"";$("projectName").readOnly=true;
+ $("projectLocation").value=p.project_location||"";$("projectLocation").readOnly=true;
+ $("projectType").value=p.project_type||"";$("projectType").disabled=true;
+ $("projectStart").value=p.project_start_date||"";
+ refreshExpectedDate("projectStart","expectedProjectEnd",p.expected_project_end_date||"");
+ $("projectExecutionStage").value=p.execution_stage||"";
+ $("executionStageRemarks").value=p.execution_stage_remarks||"";
+ $("projectEnd").value=p.actual_project_end_date||p.project_end_date||"";
+ $("projectWipReason").value=p.wip_delay_reason||"";
+ $("projectExecutionRemarks").value=p.project_execution_remarks||"";
+ $("projectApproxValue").value=p.project_value??"";
+ $("billingDone").value=String(!!p.billing_done);$("billingDate").value=p.billing_date||"";
+ $("billingAmount").value=p.billing_amount_with_tax??"";
+ $("materialDispatch").value=p.material_dispatch_date||"";$("materialDelivered").value=p.material_delivered_date||"";
+ $("projectBillingDelayReason").value=p.billing_delay_reason||"";$("projectPaymentDelayReason").value=p.payment_delay_reason||"";
+ $("projectRemarks").value=p.client_remarks||"";
+ $("projectPaymentType").value="";$("projectPaymentAmount").value="";$("projectPaymentDate").value="";
+ $("overrideProjectCodeBtn").classList.add("hidden");$("generateProjectCodeBtn").classList.add("hidden");
+ $("saveProject").textContent="Submit Completed Project";$("saveProject").classList.remove("hidden");
+ $("publishClientProjectBtn").classList.add("hidden");
+ $("projectForm").classList.remove("hidden");$("projectForm").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function saveCustomerProjectCompletion(){
+ const id=clientCompletingProjectId,p=projects.find(x=>x.id===id);
+ if(!p||p.project_start_date){alert("This project is no longer awaiting completion. Refresh and try again.");return;}
+ const start=$("projectStart").value,end=$("expectedProjectEnd").value;
+ if(!start||!end||durationBetween(start,end)<=0){alert("Enter Project Start Date and a valid Expected Project End Date.");return;}
+ const payload={project_start_date:start,expected_project_end_date:end,expected_duration_days:durationBetween(start,end),execution_stage:$("projectExecutionStage").value||null,execution_stage_remarks:$("executionStageRemarks").value.trim()||null,actual_project_end_date:$("projectEnd").value||null,project_end_date:$("projectEnd").value||null,wip_delay_reason:$("projectWipReason").value||null,project_execution_remarks:$("projectExecutionRemarks").value.trim()||null,project_value:$("projectApproxValue").value===""?null:Number($("projectApproxValue").value),billing_done:$("billingDone").value==="true",billing_date:$("billingDate").value||null,billing_amount_with_tax:$("billingAmount").value===""?null:Number($("billingAmount").value),material_dispatch_date:$("materialDispatch").value||null,material_delivered_date:$("materialDelivered").value||null,billing_delay_reason:$("projectBillingDelayReason").value||null,payment_delay_reason:$("projectPaymentDelayReason").value||null,client_remarks:$("projectRemarks").value.trim()||null};
+ const {error}=await db.from("projects").update(payload).eq("id",id).select("id").single();
+ if(error){alert("Project submission failed: "+error.message);return;}
+ const payType=$("projectPaymentType").value,payAmount=$("projectPaymentAmount").value,payDate=$("projectPaymentDate").value;
+ if(payType||payAmount||payDate){
+  if(!payType||!payAmount||Number(payAmount)<=0||!payDate){alert("Project details saved, but payment was not submitted. Enter payment type, amount and date together.");await load();return;}
+  const {error:paymentError}=await db.from("payments").insert({project_id:id,amount:Number(payAmount),payment_date:payDate,payment_type:payType,status:"recorded",recorded_by:user.id,notes:"Client payment entry awaiting Admin verification"});
+  if(paymentError){alert("Project details saved, but payment submission failed: "+paymentError.message);await load();return;}
+ }
+ clientCompletingProjectId=null;
+ $("projectName").readOnly=false;$("projectLocation").readOnly=false;$("projectType").disabled=false;
+ $("projectForm").classList.add("hidden");$("saveProject").textContent="Save Project";$("projectForm").querySelector("h3").textContent="Add Project";
+ alert("Project details submitted to Admin for review.");
+ await load();
+}
 async function addProject(){
+ if(clientCompletingProjectId&&!isAdmin()){await saveCustomerProjectCompletion();return;}
  if(adminEditingClientProjectId){await saveClientSubmittedProject();return;}
  const name=$("projectName").value.trim(),billing=$("billingAmount").value,clientId=$("projectClient").value,projectCode=$("projectCodeInput").value.trim().toUpperCase();
  if(!clients.length||!clientId||!clients.some(c=>c.id===clientId)||!name||!/^CEG\d{4,}r?$/i.test(projectCode)||!$("projectType").value||!$("projectStart").value||!$("expectedProjectEnd").value){alert("A valid Project ID is required. Complete Project Name, Project Type, Project Start Date and Expected Project End Date.");return;}
@@ -1443,6 +1499,7 @@ if(adminWorkspaceTabs){
  });
 }
 document.addEventListener("click",e=>{
+ const completion=e.target.closest("[data-complete-project]");if(completion){openCustomerCompletionProject(completion.dataset.completeProject);return;}
  const clientTab=e.target.closest("[data-client-tab]");
  if(clientTab){
   const target=clientTab.dataset.clientTab;
