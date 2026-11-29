@@ -461,24 +461,41 @@ function start(){
 }
 
 async function load(){
- const [c,p,pa,co,at,pr,am]=await Promise.all([
+ const [c,p]=await Promise.all([
   db.from("clients").select("id,client_name,email,phone,user_id,company_id,client_category"),
-  db.from("projects").select("*"),
+  db.from("projects").select("*")
+ ]);
+ if(c.error||p.error){
+  const message=c.error?.message||p.error?.message||"Unknown database error";
+  $("message").textContent="Client/project data could not load: "+message;
+  console.error("CEG core project load failed:",c.error,p.error);
+  return false;
+ }
+ clients=c.data||[];
+ projects=(p.data||[]).filter(x=>!x.deleted_at);
+ if(!isAdmin()){
+  const ownClients=clients.filter(x=>x.user_id===user.id);
+  const ownClientIds=ownClients.map(x=>x.id);
+  clients=ownClients;
+  projects=projects.filter(x=>ownClientIds.includes(x.client_id));
+  $("clientHelp").classList.toggle("hidden",clients.length>0);
+ }
+ const [pa,co,at,pr,am]=await Promise.all([
   db.from("payments").select("id,project_id,amount,payment_date,payment_mode,payment_type,reference_number,status").order("payment_date",{ascending:false}),
   db.from("companies").select("id,company_name").order("company_name"),
   db.from("project_admin_tracking").select("*"),
   db.from("project_revisions").select("id,project_id,revision_no,revision_type,revision_note,created_at,created_by").order("revision_no",{ascending:true}),
   db.from("project_admin_metrics").select("*")
  ]);
- for(const x of [c,p,pa,co,at,pr,am])if(x.error){alert(x.error.message);return false}
- clients=c.data||[];projects=(p.data||[]).filter(x=>!x.deleted_at);payments=pa.data||[];companies=co.data||[];adminTracking=at.data||[];adminMetrics=am.data||[];projectRevisions=pr.data||[];
- if(!isAdmin()){
-  const ids=clients.filter(x=>x.user_id===user.id).map(x=>x.id);
-  projects=projects.filter(x=>ids.includes(x.client_id));
-  payments=payments.filter(x=>projects.some(p=>p.id===x.project_id));
-  clients=clients.filter(x=>x.user_id===user.id);
-  $("clientHelp").classList.toggle("hidden",clients.length>0);
+ payments=pa.data||[];
+ companies=co.data||[];
+ adminTracking=at.data||[];
+ projectRevisions=pr.data||[];
+ adminMetrics=am.data||[];
+ for(const [label,result] of [["payments",pa],["companies",co],["admin tracking",at],["project revisions",pr],["admin metrics",am]]){
+  if(result.error)console.warn("Optional CEG data unavailable ("+label+"):",result.error.message);
  }
+ if(!isAdmin())payments=payments.filter(x=>projects.some(p=>p.id===x.project_id));
  render();
  if(isAdmin()){renderAdminClientSubmissions();renderAdminProjectSummary();renderAdminPublishQueue();renderAdminReportStats();}
  return true;
